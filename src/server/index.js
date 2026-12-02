@@ -9,6 +9,7 @@ import { crearStore } from './store.js';
 import { crearHub } from './tiempo-real.js';
 import { crearApp, estadoTorneo } from './app.js';
 import { crearGateway } from '../llm/gateway.js';
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 const hayEnv = cargarEnv();
 const env = process.env;
@@ -51,7 +52,7 @@ const esquema = env.HTTPS_CERT ? 'https' : 'http';
 
 servidor.listen(PUERTO, '0.0.0.0', () => {
   const ips = Object.values(networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
-  console.log(`\n  CyberDojo v0.3 listo`);
+  console.log(`\n  CyberDojo v${VERSION} listo`);
   console.log(`  ➜ En esta laptop:   ${esquema}://localhost:${PUERTO}/app/`);
   for (const ip of ips) console.log(`  ➜ En tu celular:    ${esquema}://${ip}:${PUERTO}/app/  (misma red Wi-Fi)`);
   console.log(`  Archivo .env: ${hayEnv ? 'cargado' : 'no encontrado (se usa la configuración por defecto)'}`);

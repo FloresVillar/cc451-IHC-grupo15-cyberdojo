@@ -1,6 +1,7 @@
 // API de aplicación de CyberDojo (contenedor "API" del C4). Sin frameworks: node:http + un router mínimo.
 // Componentes: Auth, Perfil/Dificultad (app/js/reglas.js), Escenarios (LLM gateway), Evaluación,
 // Salas/Torneos (SSE) y Admin (métricas agregadas y revisión de escenarios).
+import { readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +15,7 @@ const R = globalThis.REGLAS;
 const RAIZ_APP = fileURLToPath(new URL('../../app/', import.meta.url));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
-const VERSION = '0.3.0';
+const { version: VERSION } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 const MIN_GRUPO = 3; // k-anonimato: no se muestran métricas de grupos con menos de 3 personas
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -383,7 +384,9 @@ export function crearApp({ env = process.env, store, gateway, hub }) {
         if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'Método no permitido');
         return await servirEstatico(url, res);
       }
-      const ip = req.socket.remoteAddress || 'x';
+      // Detrás de un proxy (Render, Railway) todas las conexiones llegan desde la IP del proxy:
+      // con TRUST_PROXY=1 se usa la IP real del cliente para que el límite sea por persona.
+      const ip = (env.TRUST_PROXY === '1' && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || 'x';
       if (!limiteApi(ip)) throw new HttpError(429, 'Demasiadas solicitudes. Intenta en un minuto.');
       for (const r of rutas) {
         if (r.metodo !== req.method) continue;
