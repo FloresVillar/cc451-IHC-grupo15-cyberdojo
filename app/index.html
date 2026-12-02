@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f1d1a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17181c">
 <meta name="description" content="Dojo de concientización en ciberseguridad con combates por chat y voz.">
 <title>CyberDojo</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,8 +13,9 @@
 </head>
 <body>
 <div class="presenter" aria-label="Controles de la demo">
-  <strong>CyberDojo v0.3</strong>
+  <strong>CyberDojo <small>v0.4 · demo</small></strong>
   <span class="estado" id="estado" role="status"><i></i><span>Conectando…</span></span>
+  <span class="sep"></span>
   <label>Ir a <select id="jump"></select></label>
   <button id="reset" type="button">Reiniciar demo</button>
 </div>
@@ -22,7 +23,7 @@
   <div id="vista"></div>
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <div class="oido" id="oido" hidden aria-live="polite"></div>
-  <button class="fab" id="fab" type="button" aria-label="Hablar: comando de voz o pregunta al sensei" title="Comando de voz (tecla V)">🎙️</button>
+  <button class="fab" id="fab" type="button" aria-label="Hablar: comando de voz o pregunta al sensei" title="Comando de voz (tecla V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
 </div>
 <div class="sr" aria-live="polite" id="live"></div>
 
