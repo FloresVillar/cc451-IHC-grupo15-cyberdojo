@@ -27,6 +27,8 @@ Abre **http://localhost:8080/app/** e ingresa con `rosa.quispe@kallpa.test` (có
 
 Sin configurar nada funciona con el banco de escenarios. Para usar un LLM copia `.env.example` a `.env` y elige `LLM_PROVIDER` (anthropic, openai, gemini u ollama). Guía completa, celular, HTTPS y solución de problemas: **[docs/instalacion.md](docs/instalacion.md)**.
 
+Para publicarla en producción con HTTPS, el repositorio incluye un Blueprint de Render ([`render.yaml`](render.yaml)). Pasos, variables y verificación: **[docs/despliegue.md](docs/despliegue.md)**.
+
 ## Cómo cumple el marco común del proyecto
 
 | Requisito | En CyberDojo v0.4 |
@@ -51,7 +53,8 @@ Sin configurar nada funciona con el banco de escenarios. Para usar un LLM copia 
 | Backend y persistencia | Pendiente | API Node.js, JWT, almacén JSON | Sin cambios |
 | Torneos en tiempo real | Simulados | SSE entre dispositivos | Sin cambios |
 | Pruebas | — | 26 automáticas · 0 violaciones WCAG en axe | **26 automáticas + 32 verificaciones de UI por clic en móvil y escritorio** |
-| Pruebas con usuarios, PostgreSQL, despliegue HTTPS | Pendiente | Pendiente | Entrega final |
+| Despliegue en producción con HTTPS | Pendiente | Pendiente | **Render desde `main` ([guía](docs/despliegue.md))** |
+| Pruebas con usuarios, PostgreSQL | Pendiente | Pendiente | Entrega final |
 
 Detalle del avance: **[docs/informe-pc04.md](docs/informe-pc04.md)** (rediseño y verificación) y [docs/informe-pc03.md](docs/informe-pc03.md) (evidencia por módulo).
 
@@ -83,6 +86,7 @@ Detalle del avance: **[docs/informe-pc04.md](docs/informe-pc04.md)** (rediseño 
 | --- | --- |
 | [Informe PC04](docs/informe-pc04.md) | [Capturas v0.4](docs/img/pc04/) |
 | [Informe PC03](docs/informe-pc03.md) | [Guía de instalación](docs/instalacion.md) |
+| [Despliegue en producción](docs/despliegue.md) | [Aportes personales](docs/aportes/) |
 | [Arquitectura C4](docs/arquitectura-c4.md) | [Matriz de trazabilidad](docs/05-matriz-trazabilidad.md) |
 | [Requerimientos](docs/03-requerimientos.md) | [Historias de usuario](docs/04-historias-usuario.md) |
 | [Flujo de pantallas](docs/10-flujo-pantallas.md) | [Simulación del flujo](docs/11-simulacion-flujo.md) |

@@ -135,4 +135,4 @@ El resto de las capturas (P04, P06, P08 entrante, P13 y versiones de tablet) est
 ## 7. Pendiente para la entrega final
 
 - Pruebas con usuarios reales (SUS y tareas cronometradas) sobre la interfaz v0.4.
-- Persistencia en PostgreSQL y despliegue con HTTPS (necesario para la voz en celulares).
+- Persistencia en PostgreSQL. La versión publicada en Render con HTTPS ([guía de despliegue](despliegue.md)) usa el plan gratuito, que borra los datos en cada reinicio y vuelve a los datos simulados.
