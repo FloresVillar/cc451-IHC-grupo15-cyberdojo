@@ -6,9 +6,9 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f4efe4",
-  "theme_color": "#1f1d1a",
+  "orientation": "any",
+  "background_color": "#f5f3ee",
+  "theme_color": "#17181c",
   "lang": "es-PE",
   "categories": ["education", "productivity"],
   "icons": [
