@@ -9,10 +9,10 @@
   // Estado visible de la voz: inactivo | hablando (habla la app) | escuchando (micrófono abierto) | voz (te está oyendo)
   let estado = 'inactivo';
   const TEXTOS = {
-    inactivo: '⚫ Micrófono apagado: tócalo para hablar',
-    hablando: '🔊 Está hablando… espera tu turno',
-    escuchando: '🟢 Micrófono abierto: habla ahora',
-    voz: '🗣️ Te estoy oyendo…',
+    inactivo: 'Micrófono apagado: tócalo para hablar',
+    hablando: 'Está hablando… espera tu turno',
+    escuchando: 'Micrófono abierto: habla ahora',
+    voz: 'Te estoy oyendo…',
   };
   function ponerEstado(e) {
     estado = e;

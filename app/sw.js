@@ -1,8 +1,8 @@
 // Service worker (RF21, RNF04): guarda la app y el banco de escenarios para entrenar sin conexión.
 // Estrategia: archivos de la app = red primero (siempre la versión nueva) y caché si no hay conexión; /api nunca se cachea.
-const CACHE = 'cyberdojo-v0.3.7';
+const CACHE = 'cyberdojo-v0.4.0';
 const ASSETS = ['./', './index.html', './escenarios.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
-  './css/estilos.css', './js/reglas.js', './js/voz.js', './js/emocion.js', './js/api.js', './js/app.js'];
+  './css/estilos.css', './js/reglas.js', './js/voz.js', './js/emocion.js', './js/api.js', './js/ui.js', './js/app.js'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(

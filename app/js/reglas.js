@@ -116,12 +116,12 @@
   }
 
   const LOGROS = {
-    primer_combate: '🥋 Primer combate',
-    primer_reporte: '🚩 Primer reporte',
-    colgaste_a_tiempo: '📵 Colgaste a tiempo',
-    racha_3: '🔥 Tres seguidos',
-    ojo_de_halcon: '🔎 Ojo de halcón (revisaste 3 señales)',
-    volviste: '💪 Volviste después de caer',
+    primer_combate: 'Primer combate',
+    primer_reporte: 'Primer reporte',
+    colgaste_a_tiempo: 'Colgaste a tiempo',
+    racha_3: 'Tres seguidos',
+    ojo_de_halcon: 'Ojo de halcón (revisaste 3 señales)',
+    volviste: 'Volviste después de caer',
   };
 
   function revisarLogros(p, c) {
@@ -157,8 +157,8 @@
   /** Frase del sensei: nunca culpa al usuario (RNF12). */
   function fraseSensei(ok, humor) {
     const L = [
-      ['Bien hecho. Detectaste el ataque.', 'Así se hace: no picaste.', '¡Ni el ninja más sigiloso pasa contigo! 🥋'],
-      ['Esta vez el atacante ganó. Veamos qué pasó.', 'Te la jugaron, pasa en las mejores familias.', 'Caíste con estilo, eso sí. Hasta los maestros resbalan en el tatami. 😅']];
+      ['Bien hecho. Detectaste el ataque.', 'Así se hace: no picaste.', '¡Ni el ninja más sigiloso pasa contigo!'],
+      ['Esta vez el atacante ganó. Veamos qué pasó.', 'Te la jugaron, pasa en las mejores familias.', 'Caíste con estilo, eso sí. Hasta los maestros resbalan en el tatami.']];
     return L[ok ? 0 : 1][Math.max(0, Math.min(2, humor))];
   }
 

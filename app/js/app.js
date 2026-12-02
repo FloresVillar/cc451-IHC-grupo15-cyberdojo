@@ -1,11 +1,13 @@
-// CyberDojo · PWA (v0.3). Pantallas P01–P16, estado de la sesión y acciones.
-// Depende de: escenarios.js (banco local), reglas.js, voz.js, emocion.js y api.js.
-/* global REGLAS, VOZ, EMO, API */
+// CyberDojo · PWA (v0.4). Pantallas P01–P16, estado de la sesión y acciones.
+// Depende de: escenarios.js (banco local), reglas.js, voz.js, emocion.js, api.js y ui.js (íconos y componentes visuales).
+/* global REGLAS, VOZ, EMO, API, ico, cara, cinturonSVG, logo */
 'use strict';
 const RG = window.REGLAS;
 const BELTS = RG.CINTURONES, TAC = RG.TACTICAS;
-const CANAL = { correo: '✉️', chat: '💬', sms: '📱', llamada: '📞', presencial: '🚪' };
+const CANAL_ICO = { correo: 'mail', chat: 'chat', sms: 'sms', llamada: 'phone', presencial: 'door' };
+const CANAL_N = { correo: 'Correo', chat: 'Chat', sms: 'SMS', llamada: 'Llamada', presencial: 'Presencial' };
 const ROLES = { contador: 'Contabilidad', desarrollador: 'Desarrollo', recepcion: 'Recepción', otro: 'Otro' };
+const ROL_ICO = { contador: 'calc', desarrollador: 'code', recepcion: 'user-check', otro: 'briefcase' };
 const SCREENS = [['P01', 'Bienvenida'], ['P02', 'Ingreso'], ['P03', 'Rol y preferencias'], ['P04', 'Calibración'], ['P05', 'Dojo'],
   ['P06', 'Camino de combates'], ['P07', 'Combate'], ['P08', 'Llamada de vishing'], ['P09', 'Debrief'], ['P10', 'Mi progreso'],
   ['P11', 'Salas'], ['P12', 'Torneo'], ['P13', 'Tablero de cinturones'], ['P14', 'Ajustes'], ['P15', 'Panel administrador'], ['P16', 'Sensei por voz']];
@@ -27,12 +29,19 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const say = t => { $('#live').textContent = t; };
 const belt = (p = U.puntos) => RG.cinturon(p);
-const beltTag = i => `<span class="belt"><i style="background:${BELTS[i].c}"></i>Cinturón ${BELTS[i].n}</span>`;
+const beltTag = i => `<span class="belt">${cinturonSVG(BELTS[i].c)}Cinturón ${BELTS[i].n}</span>`;
 const displayName = () => (U.useAlias && U.alias) ? U.alias : (U.nombre ? U.nombre.split(' ')[0] : (U.email.split('@')[0] || 'Tú'));
 const tono = () => RG.tonoSensei(U);
 const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 const hoy = () => new Date().toISOString().slice(0, 10);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// Piezas visuales reutilizables
+const chbox = (canal, cls = '') => `<span class="chbox ${canal} ${cls}" aria-hidden="true">${ico(CANAL_ICO[canal] || 'mail')}</span>`;
+const dif = n => `<span class="dif" role="img" aria-label="Dificultad ${n} de 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const iniciales = s => esc(String(s || '?').trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0).toUpperCase()).join(''));
+const vacio = (icono, titulo, texto = '') => `<div class="vacio"><span class="vi" aria-hidden="true">${ico(icono)}</span><h3>${titulo}</h3>${texto ? `<p>${texto}</p>` : ''}</div>`;
+const cargandoFila = (t = 'Cargando…') => `<div class="cargando-fila" role="status"><span class="cargando" aria-hidden="true"></span>${t}</div>`;
+const logroTag = l => `<span class="logro">${ico('award')}${esc(RG.LOGROS[l] || l)}</span>`;
 
 function guardarLocal() { API.LS.set('cyberdojo_perfil', U); }
 function aplicarPerfil(p) { if (!p) return; U = Object.assign(RG.perfilVacio(), p); guardarLocal(); EMO.activo = U.sonidos !== false; }
@@ -45,9 +54,10 @@ function guardarPrefs(campos) {
 
 function toast(msg, tipo = '') {
   const t = document.createElement('div');
-  t.className = 'toast ' + tipo; t.textContent = msg;
+  t.className = 'toast ' + tipo;
+  t.innerHTML = ico(tipo === 'ok' ? 'check-circle' : tipo === 'warn' ? 'alert' : 'info') + `<span>${esc(msg)}</span>`;
   $('#toasts').appendChild(t); say(msg);
-  setTimeout(() => t.remove(), 3800);
+  setTimeout(() => t.remove(), 4200);
 }
 
 function hablar(texto, opciones = {}) {
@@ -65,30 +75,34 @@ function pintarModal() {
   if (!S.modal) return;
   const m = document.createElement('div');
   m.className = 'modal'; m.id = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'modal-t');
-  m.innerHTML = `<div class="card" style="width:100%"><h3 id="modal-t">${S.modal.titulo}</h3><div>${S.modal.cuerpo}</div>
-    ${S.modal.acciones.map((a, i) => `<button class="btn ${a.primary ? 'primary' : a.ghost ? 'ghost' : ''}" data-i="${i}">${a.t}</button>`).join('')}</div>`;
+  m.innerHTML = `<div class="dialog"><h3 id="modal-t">${S.modal.titulo}</h3><div class="dialog-body">${S.modal.cuerpo}</div>
+    <div class="dialog-actions">${S.modal.acciones.map((a, i) => `<button class="btn ${a.primary ? 'primary' : a.ghost ? 'ghost' : 'secondary'}" data-i="${i}">${a.t}</button>`).join('')}</div></div>`;
   m.addEventListener('click', e => {
+    if (e.target === m) { cerrarModal(); return; } // clic fuera del diálogo = cerrar
     const b = e.target.closest('button[data-i]'); if (!b) return;
     const a = S.modal.acciones[Number(b.dataset.i)];
     const r = a.fn ? a.fn(m) : null;
     if (r !== false) cerrarModal();
   });
   $('#phone').appendChild(m);
-  const f = m.querySelector('input,textarea,button'); f && f.focus();
+  const f = m.querySelector('input,textarea,.emo button,button.primary,button'); f && f.focus();
 }
 
 /* ---------------- sensei ---------------- */
 function senseiSVG(mood = 'ok', tam = 56) {
   const mouth = mood === 'ok' ? 'M20 36 Q28 42 36 36' : mood === 'hmm' ? 'M21 38 L35 38' : 'M20 39 Q28 34 36 39';
-  const ojos = mood === 'feliz' ? '<path d="M17 29 q3 -4 6 0 M33 29 q3 -4 6 0" stroke="#1f1d1a" stroke-width="2" fill="none"/>' : '<circle cx="20" cy="29" r="2.5" fill="#1f1d1a"/><circle cx="36" cy="29" r="2.5" fill="#1f1d1a"/>';
-  return `<svg width="${tam}" height="${tam}" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#efe2c8" stroke="#1f1d1a" stroke-width="2"/><rect x="4" y="14" width="48" height="7" fill="#b53a22"/><path d="M50 17 l6 6 M50 17 l5 -2" stroke="#b53a22" stroke-width="3"/>${ojos}<path d="${mood === 'feliz' ? 'M19 35 Q28 45 37 35' : mouth}" stroke="#1f1d1a" stroke-width="2" fill="none"/><path d="M14 44 Q28 56 42 44" stroke="#1f1d1a" stroke-width="2" fill="#fff"/></svg>`;
+  const ojos = mood === 'feliz' ? '<path d="M17 29 q3 -4 6 0 M33 29 q3 -4 6 0" stroke="#17181c" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<circle cx="20" cy="29" r="2.5" fill="#17181c"/><circle cx="36" cy="29" r="2.5" fill="#17181c"/>';
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#efe2c8" stroke="#17181c" stroke-width="2"/><rect x="4" y="14" width="48" height="7" fill="#c2412d"/><path d="M50 17 l6 6 M50 17 l5 -2" stroke="#c2412d" stroke-width="3" stroke-linecap="round"/>${ojos}<path d="${mood === 'feliz' ? 'M19 35 Q28 45 37 35' : mouth}" stroke="#17181c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 44 Q28 56 42 44" stroke="#17181c" stroke-width="2" fill="#fff"/></svg>`;
 }
-const sensei = (text, mood) => `<div class="sensei">${senseiSVG(mood)}<div class="bubble">${text}</div></div>`;
+const sensei = (text, mood, tam = 48) => `<div class="sensei">${senseiSVG(mood, tam)}<div class="bubble">${text}</div></div>`;
 
 /* ---------------- estructura ---------------- */
-function shell(title, body, { back = null, footer = '', nav = false } = {}) {
-  return `<header class="top">${back ? `<button class="back" aria-label="Volver" onclick="go('${back}')">←</button>` : ''}<h1>${title}</h1>${userChip()}<span class="sid">${S.screen}</span></header>
-  <main id="main">${body}</main>${footer}${nav ? navbar() : ''}`;
+// shell: barra superior + contenido + pie opcional; con nav = barra inferior (móvil) o lateral (escritorio).
+function shell(title, body, { back = null, footer = '', nav = false, ancho = '', icono = '' } = {}) {
+  const izq = back ? `<button class="back" aria-label="Volver" onclick="go('${back}')">${ico('arrow-left')}</button>` : (nav ? '' : logo());
+  return `<div class="shell${nav ? ' con-nav' : ''}">${nav ? navbar() : ''}<div class="area">
+  <header class="top">${izq}<div class="top-t">${icono}<h1>${title}</h1></div><div class="top-r"><span class="sid" title="Pantalla ${S.screen} del flujo">${S.screen}</span>${userChip()}</div></header>
+  <main id="main"><div class="wrap ${ancho}">${body}</div></main>${footer}</div></div>`;
 }
 // Botón de usuario activo (arriba a la derecha): iniciales + nombre. Al tocarlo abre la ficha de la cuenta.
 // Nombre real de la cuenta (no el alias del tablero): así se distingue quién tiene la sesión abierta.
@@ -98,47 +112,81 @@ function userChip() {
   const nombre = nombreReal();
   return `<button class="userchip" onclick="verUsuario()" aria-label="Usuario activo: ${esc(nombre)}. Toca para ver tu cuenta" title="${esc(U.email || nombre)}"><span class="av" aria-hidden="true">${esc(nombre.charAt(0).toUpperCase())}</span><span class="un">${esc(nombre)}</span></button>`;
 }
+const estadoConexion = () => API.enLinea ? `<span class="pill ok"><span class="dot on"></span>Conectado al servidor</span>` : `<span class="pill warn">${ico('cloud-off')}Sin conexión · modo local</span>`;
 window.verUsuario = () => {
   const nombre = U.nombre || nombreReal();
-  modal('👤 Cuenta activa', `<p style="margin:0 0 6px"><b>${esc(nombre)}</b>${U.useAlias && U.alias ? ` <span class="small muted">(alias en el tablero: ${esc(U.alias)})</span>` : ''}</p>
-    <p class="small muted" style="margin:0">${esc(U.email || 'sin correo')}<br>Rol: ${esc(ROLES[U.rol] || U.rol)} · Nivel ${U.nivel || 1}<br>${API.enLinea ? '🟢 Conectado al servidor' : '🟠 Sin conexión (modo local)'}</p>`,
-    [{ t: 'Cerrar sesión', fn: () => salir() }, { t: 'Ajustes', ghost: true, fn: () => go('P14') }, { t: 'Cerrar', ghost: true }]);
+  modal('Cuenta activa', `<div class="cuenta"><span class="av" aria-hidden="true">${esc(nombre.charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(nombre)}</b><span>${esc(U.email || 'sin correo')}</span></div></div>
+    <p class="small muted" style="margin:14px 0 10px">Rol: ${esc(ROLES[U.rol] || U.rol)} · Nivel ${U.nivel || 1}${U.useAlias && U.alias ? ` · Alias en el tablero: ${esc(U.alias)}` : ''}</p>${estadoConexion()}`,
+    [{ t: 'Cerrar', ghost: true }, { t: 'Ajustes', fn: () => go('P14') }, { t: ico('logout') + 'Cerrar sesión', fn: () => salir() }]);
 };
 function navbar() {
-  const it = [['P05', '🏯', 'Dojo'], ['P10', '📈', 'Progreso'], ['P16', '🧘', 'Sensei'], ['P11', '👥', 'Salas'], ['P14', '⚙️', 'Ajustes']];
-  return `<nav class="nav" aria-label="Navegación principal">${it.map(([id, i, l]) => `<button onclick="go('${id}')" ${S.screen === id ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span>${l}</button>`).join('')}</nav>`;
+  const it = [['P05', 'dojo', 'Dojo'], ['P10', 'progress', 'Progreso'], ['P16', 'sensei', 'Sensei'], ['P11', 'users', 'Salas'], ['P14', 'settings', 'Ajustes']];
+  const actual = S.screen === 'P13' ? 'P11' : S.screen === 'P06' ? 'P05' : S.screen;
+  return `<nav class="nav" aria-label="Navegación principal">
+   <div class="nav-brand">${logo()}<span><b>CyberDojo</b><small>Entrena tu instinto</small></span></div>
+   <div class="nav-items">${it.map(([id, i, l]) => `<button onclick="go('${id}')" ${actual === id ? 'aria-current="page"' : ''}>${ico(i)}<span>${l}</span></button>`).join('')}</div>
+   <div class="nav-foot"><p>${ico('keyboard')}<span>Pulsa <kbd>V</kbd> para hablar</span></p><button class="btn ghost sm" onclick="go('P15')">${ico('shield')}Administración</button></div>
+  </nav>`;
 }
-const offlineCard = () => `<div class="card">${sensei('Esta parte necesita conexión con el servidor. Mientras tanto puedes seguir entrenando: tus combates se guardan y se sincronizan al volver.', 'hmm')}</div>`;
+const offlineCard = () => `<div class="card">${vacio('cloud-off', 'Sin conexión con el servidor', 'Esta parte necesita conexión. Mientras tanto puedes seguir entrenando: tus combates se guardan y se sincronizan al volver.')}<button class="btn primary" onclick="go('P05')">Seguir entrenando</button></div>`;
+// Pasos del alta (P02 → P04)
+const pasos = n => `<ol class="pasos" aria-label="Paso ${n} de 3">${['Ingreso', 'Tu perfil', 'Calibración'].map((t, i) => `<li class="${i + 1 < n ? 'hecho' : i + 1 === n ? 'actual' : ''}" ${i + 1 === n ? 'aria-current="step"' : ''}>${t}</li>`).join('')}</ol>`;
+const estadoComb = (id, done) => id in done
+  ? (done[id] ? `<span class="pill ok">${ico('check')}Superado</span>` : `<span class="pill warn">${ico('repeat')}Por repetir</span>`)
+  : '<span class="pill">Pendiente</span>';
 
 /* ---------------- pantallas ---------------- */
 const R = {
 P01() {
+  const feats = [['target', 'Combates de 2 a 4 minutos', 'Correos, chats, SMS y situaciones de tu rol.'],
+    ['phone', 'Llamadas simuladas por voz', 'Suena el teléfono y respondes hablando.'],
+    ['sensei', 'Sensei que responde por voz', 'Pregúntale en voz alta lo que no entiendas.'],
+    ['users', 'Torneos por equipos', 'Salas con código o QR y marcador en vivo.']];
   return shell('CyberDojo', `
-  <div style="text-align:center;margin:26px 0 16px">${senseiSVG('ok', 120)}</div>
-  <h2 style="text-align:center">Entrena tu instinto contra los ataques</h2>
-  <p class="muted" style="text-align:center">Correos, mensajes y llamadas falsas. Practicas aquí para no caer allá. Sin regaños: si te engañan, el sensei te explica cómo fue.</p>
-  <div class="card small">🥋 Combates de 2 a 4 minutos · 📞 Llamadas simuladas por voz · 🧘 Sensei que responde por voz · 👥 Torneos por equipos</div>
-  <button class="btn primary" onclick="go('P02')">Empezar</button>
-  <button class="btn ghost" onclick="go(API.tieneSesion()||U.email?'P05':'P02')">Ya tengo cuenta</button>
-  <p class="small muted" style="text-align:center">🎙️ Puedes usar la voz en cualquier momento con el botón del micrófono.</p>`);
+  <section class="hero">
+   <div>
+    <span class="pill brand">${ico('shield')}Concientización en ciberseguridad</span>
+    <h2 class="display">Entrena tu instinto contra los <em>ataques</em></h2>
+    <p class="lead">Correos, mensajes y llamadas falsas. Practicas aquí para no caer allá. Sin regaños: si te engañan, el sensei te explica cómo fue.</p>
+    <div class="hero-cta"><button class="btn primary lg" onclick="go('P02')">Empezar ${ico('arrow-right')}</button>
+     <button class="btn secondary lg" onclick="go(API.tieneSesion()||U.email?'P05':'P02')">Ya tengo cuenta</button></div>
+    <p class="hero-note">${ico('mic')}<span>Puedes usar la voz en cualquier momento con el botón del micrófono o la tecla <kbd>V</kbd>.</span></p>
+   </div>
+   <div class="hero-art">
+    <div class="sensei-hero">${senseiSVG('feliz', 72)}<div><b>Tu sensei</b><span class="muted small">Te acompaña en cada combate, con el tono que elijas.</span></div></div>
+    <ul class="feats">${feats.map(([i, t, d]) => `<li><span class="fi" aria-hidden="true">${ico(i)}</span><div><b>${t}</b><span>${d}</span></div></li>`).join('')}</ul>
+   </div>
+  </section>`, { ancho: 'wide' });
 },
 P02() {
-  return shell('Ingresar', `
-  <form onsubmit="event.preventDefault();doLogin()">
-  <label for="em"><b>Correo</b></label><input id="em" type="email" required autocomplete="email" placeholder="nombre@empresa.com" value="${esc(U.email || 'rosa.quispe@kallpa.test')}">
-  <p></p><label for="org"><b>Código de organización</b></label><input id="org" type="text" value="KALLPA" aria-describedby="orgh">
-  <p id="orgh" class="small muted">Te lo da el área de TI. Para la demo: KALLPA. Usuarios de prueba: rosa.quispe@, diego.ramirez@ o milagros.torres@kallpa.test, o cualquier correo nuevo.</p>
-  <p id="err" class="small" style="color:var(--bad)" role="alert"></p>
-  <button class="btn primary" type="submit" id="btnlogin">Continuar</button></form>`, { back: 'P01' });
+  const demo = ['rosa.quispe', 'diego.ramirez', 'milagros.torres'];
+  return shell('Ingresar', `${pasos(1)}
+  <div class="panel">
+   <div class="panel-head"><h2>Ingresa a tu dojo</h2><p>Usa el correo de tu trabajo y el código de tu organización.</p></div>
+   <form onsubmit="event.preventDefault();doLogin()" novalidate>
+    <div class="field"><label for="em">Correo</label><div class="input-ico">${ico('mail')}<input id="em" type="email" required autocomplete="email" placeholder="nombre@empresa.com" value="${esc(U.email || 'rosa.quispe@kallpa.test')}"></div></div>
+    <div class="field"><label for="org">Código de organización</label><div class="input-ico">${ico('building')}<input id="org" type="text" value="KALLPA" aria-describedby="orgh" autocomplete="organization"></div>
+     <p id="orgh" class="help">Te lo da el área de TI. Para la demo: KALLPA.</p></div>
+    <p id="err" class="field-error" role="alert"></p>
+    <button class="btn primary lg" type="submit" id="btnlogin">Continuar</button>
+   </form>
+   <div class="demo-users"><span class="eyebrow">Usuarios de prueba</span>
+    <div class="chips">${demo.map(u => `<button type="button" class="chip" onclick="document.getElementById('em').value='${u}@kallpa.test';document.getElementById('em').focus()">${u}@kallpa.test</button>`).join('')}</div>
+    <p class="help">También puedes ingresar con cualquier correo nuevo.</p></div>
+  </div>`, { back: 'P01', ancho: 'narrow' });
 },
 P03() {
-  return shell('Tu rol y preferencias', `
-  <label for="nom"><b>¿Cómo te llamamos?</b></label><input id="nom" type="text" value="${esc(U.nombre)}" placeholder="Tu nombre" onchange="guardarPrefs({nombre:this.value});API.guardarPerfil({nombre:this.value})">
-  <h3 style="margin-top:16px">¿En qué área trabajas?</h3>
-  ${Object.entries(ROLES).map(([k, v]) => `<label class="opt"><input type="radio" name="rol" value="${k}" ${U.rol === k ? 'checked' : ''} onchange="guardarPrefs({rol:this.value})">${v}</label>`).join('')}
-  <h3 style="margin-top:16px">Tono del sensei</h3>${humorSeg()}
-  <h3 style="margin-top:16px">Voz y accesibilidad</h3>${prefs()}
-  <button class="btn primary" onclick="S.calib=0;S.calibOk=0;go('P04')">Siguiente</button>`, { back: 'P02' });
+  return shell('Tu perfil', `${pasos(2)}
+  <div class="panel">
+   <div class="panel-head"><h2>Cuéntanos sobre ti</h2><p>Con esto el dojo elige combates de tu área y ajusta cómo te habla el sensei.</p></div>
+   <div class="field"><label for="nom">¿Cómo te llamamos?</label><input id="nom" type="text" value="${esc(U.nombre)}" placeholder="Tu nombre" autocomplete="given-name" onchange="guardarPrefs({nombre:this.value});API.guardarPerfil({nombre:this.value})"></div>
+   <fieldset class="group"><legend>¿En qué área trabajas?</legend><div class="choice-grid">
+    ${Object.entries(ROLES).map(([k, v]) => `<label class="choice"><input type="radio" name="rol" value="${k}" ${U.rol === k ? 'checked' : ''} onchange="guardarPrefs({rol:this.value})"><span class="ci" aria-hidden="true">${ico(ROL_ICO[k])}</span>${v}</label>`).join('')}
+   </div></fieldset>
+   <fieldset class="group"><legend>Tono del sensei</legend>${humorSeg()}</fieldset>
+   <fieldset class="group" style="margin-bottom:0"><legend>Voz y accesibilidad</legend>${prefs()}</fieldset>
+  </div>
+  <div class="acciones-fin"><button class="btn primary lg" onclick="S.calib=0;S.calibOk=0;go('P04')">Siguiente: calibración ${ico('arrow-right')}</button></div>`, { back: 'P02', ancho: 'narrow' });
 },
 P04() {
   const Q = [{ t: 'Correo de "soporte@micr0soft-login.test": "Su cuenta será eliminada hoy, ingrese aquí".', a: true },
@@ -146,13 +194,23 @@ P04() {
     { t: 'Llamada: "Soy del banco, dígame el código que le llegó por SMS para cancelar un cargo".', a: true }];
   if (S.calib >= 3) {
     if (!U.calibrado) guardarPrefs({ nivel: S.calibOk === 3 ? 3 : S.calibOk === 2 ? 2 : 1, calibrado: true });
-    return shell('Calibración', `${sensei(`Listo. Empiezas en <b>nivel ${U.nivel}</b>. Esto no es una nota: solo me ayuda a elegir tus primeros combates.`, 'feliz')}<p></p><button class="btn primary" onclick="go('P05')">Entrar al dojo</button>`);
+    return shell('Calibración', `${pasos(3)}
+    <div class="panel nivel-final"><span class="eyebrow">Calibración completa</span><div class="num">${U.nivel}</div><h2>Empiezas en nivel ${U.nivel}</h2>
+     <p class="muted" style="margin:8px auto 22px;max-width:360px">Esto no es una nota: solo me ayuda a elegir tus primeros combates.</p>
+     ${sensei('Listo. Cuando quieras, entramos al dojo.', 'feliz')}
+     <div class="acciones-fin" style="grid-template-columns:1fr"><button class="btn primary lg" onclick="go('P05')">Entrar al dojo ${ico('arrow-right')}</button></div></div>`, { ancho: 'narrow' });
   }
   const q = Q[S.calib];
-  return shell('Calibración', `<p class="small muted">Pregunta ${S.calib + 1} de 3</p><div class="bar" role="progressbar" aria-label="Avance de la calibración" aria-valuenow="${S.calib}" aria-valuemin="0" aria-valuemax="3"><span style="width:${S.calib / 3 * 100}%"></span></div><p></p>
-   <div class="card"><b>¿Esto es sospechoso?</b><p>${q.t}</p></div>
-   <div class="row"><button class="btn" onclick="calib(${q.a === true})">Sí, sospechoso</button><button class="btn" onclick="calib(${q.a === false})">No, es normal</button></div>
-   <button class="btn ghost" onclick="S.calib=3;S.calibOk=0;U.calibrado=false;render()">Saltar calibración</button>`, { back: 'P03' });
+  return shell('Calibración', `${pasos(3)}
+   <div class="panel">
+    <div class="quiz-top"><span class="eyebrow" style="margin:0">Pregunta ${S.calib + 1} de 3</span><span class="small muted">Sin nota</span></div>
+    <div class="bar" role="progressbar" aria-label="Avance de la calibración" aria-valuenow="${S.calib}" aria-valuemin="0" aria-valuemax="3"><span style="width:${S.calib / 3 * 100}%"></span></div>
+    <h2 class="quiz-q">¿Esto es sospechoso?</h2>
+    <blockquote class="quiz-caso">${q.t}</blockquote>
+    <div class="quiz-opts"><button class="answer si" onclick="calib(${q.a === true})"><span class="ai" aria-hidden="true">${ico('shield-alert')}</span>Sí, sospechoso</button>
+     <button class="answer no" onclick="calib(${q.a === false})"><span class="ai" aria-hidden="true">${ico('check-circle')}</span>No, es normal</button></div>
+   </div>
+   <div style="text-align:center;margin-top:14px"><button class="btn link" onclick="S.calib=3;S.calibOk=0;U.calibrado=false;render()">Saltar calibración</button></div>`, { back: 'P03', ancho: 'narrow' });
 },
 P05() {
   const b = belt(), nx = BELTS[b + 1], e = S.sugerido && buscarEsc(S.sugerido) || RG.sugerir(U, ESC);
@@ -163,245 +221,302 @@ P05() {
     : tn.suave ? `Gracias por contarme cómo estás. Hoy combates más sencillos para entrar en ritmo.`
     : `Hola, ${esc(displayName())}. ${weak.length ? `Hoy toca reforzar: <b>${weak.join(', ')}</b>.` : '¿Listo para un combate?'}`;
   const pend = API.pendientes();
+  const nRol = RG.escenariosDelRol(U, ESC).length;
   return shell('Dojo', `
-   ${sensei(saludo, 'ok')}
-   ${pend ? `<p class="small" style="margin:8px 0">⏳ ${pend} combate(s) guardados sin conexión. Se enviarán al reconectar.</p>` : ''}
-   <div class="card" style="margin-top:12px">${beltTag(b)} <span class="muted small">· ${U.puntos} pts · nivel ${U.nivel}</span>
-   <div class="bar" style="margin-top:8px" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance al siguiente cinturón"><span style="width:${pct}%"></span></div>
-   <p class="small muted">${nx ? `${nx.min - U.puntos} pts para cinturón ${nx.n}` : 'Llegaste al cinturón negro'}</p></div>
-   <div class="card"><span class="tag">Combate sugerido</span><span class="tag">${CANAL[e.canal]} ${e.canal}</span>${e.generado ? '<span class="tag ia">✨ IA</span>' : ''}
-   <h3>${esc(e.titulo)}</h3><p class="small muted">Dificultad ${'●'.repeat(e.dificultad)}${'○'.repeat(3 - e.dificultad)} · ${e.tacticas.map(t => TAC[t]).join(', ')}</p>
-   <button class="btn primary" onclick="start('${e.id}')">Empezar combate</button></div>
-   <button class="btn ia" onclick="combateIA()" ${API.enLinea ? '' : 'disabled title="Necesita conexión"'} id="btnia">✨ Combate nuevo generado por IA para mi rol</button>
-   <button class="btn" onclick="go('P06')">🗺️ Camino de combates</button>
-   <button class="btn" onclick="go('P11')">👥 Salas y torneos</button>
-   <button class="btn ghost small" onclick="go('P15')">Soy administrador</button>`, { nav: true });
+   <section class="saludo">${sensei(saludo, 'ok', 56)}</section>
+   ${pend ? `<div class="alert warn" role="status">${ico('clock')}<span>${pend} combate(s) guardados sin conexión. Se enviarán al reconectar.</span></div>` : ''}
+   <div class="grid-2">
+    <article class="card featured">
+     <div class="card-head"><span class="eyebrow brand" style="margin:0">Combate sugerido</span>${e.generado ? `<span class="pill ia">${ico('sparkles')}IA</span>` : ''}</div>
+     <div class="combat-sum">${chbox(e.canal, 'lg')}<div><h3>${esc(e.titulo)}</h3>
+      <p class="meta"><span>${CANAL_N[e.canal] || e.canal}</span><span class="sep">·</span>${dif(e.dificultad)}<span class="sep">·</span><span>${e.tacticas.map(t => TAC[t]).join(', ')}</span></p></div></div>
+     <button class="btn primary lg" onclick="start('${e.id}')">${ico('target')}Empezar combate</button>
+    </article>
+    <article class="card">
+     <div class="card-head"><span class="eyebrow" style="margin:0">Tu cinturón</span><span class="small muted">Nivel ${U.nivel}</span></div>
+     <div class="belt-big">${cinturonSVG(BELTS[b].c)}<div><b>Cinturón ${BELTS[b].n}</b><span class="muted small">${U.puntos} puntos</span></div></div>
+     <div class="bar lg" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance al siguiente cinturón"><span style="width:${pct}%"></span></div>
+     <p class="help">${nx ? `${nx.min - U.puntos} pts para cinturón ${nx.n}` : 'Llegaste al cinturón negro'}</p>
+     <button class="btn link sm" style="margin-top:8px" onclick="go('P10')">Ver mi progreso ${ico('chevron-right')}</button>
+    </article>
+   </div>
+   <h3 class="section-title">Más formas de entrenar</h3>
+   <div class="tiles">
+    <button class="tile ia" onclick="combateIA()" ${API.enLinea ? '' : 'disabled title="Necesita conexión"'} id="btnia"><span class="ti" aria-hidden="true">${ico('sparkles')}</span><span class="grow"><b>Combate nuevo generado por IA</b><small>${API.enLinea ? 'Creado para tu rol y tus puntos débiles' : 'Necesita conexión con el servidor'}</small></span>${ico('chevron-right')}</button>
+    <button class="tile" onclick="go('P06')"><span class="ti" aria-hidden="true">${ico('route')}</span><span class="grow"><b>Camino de combates</b><small>${nRol} combates para tu rol</small></span>${ico('chevron-right')}</button>
+    <button class="tile" onclick="go('P11')"><span class="ti" aria-hidden="true">${ico('trophy')}</span><span class="grow"><b>Salas y torneos</b><small>Compite en equipo con marcador en vivo</small></span>${ico('chevron-right')}</button>
+   </div>
+   <p class="admin-link"><button class="btn link sm" onclick="go('P15')">${ico('shield')}Soy administrador</button></p>`, { nav: true });
 },
 P06() {
   const done = Object.fromEntries(U.hist.map(h => [h.id, h.ok]));
   const lista = RG.escenariosDelRol(U, ESC);
-  return shell('Camino de combates', `<p class="small muted">Rol: ${ROLES[U.rol] || U.rol} · ${lista.length} combates</p><div class="list">
-   ${lista.map(e => `<button class="item" onclick="start('${e.id}')"><span class="ico" aria-hidden="true">${CANAL[e.canal]}</span><span class="grow"><b>${esc(e.titulo)}</b>${e.generado ? ' <span class="tag ia">✨ IA aprobado</span>' : ''}<br><span class="small muted">${e.canal} · ${'●'.repeat(e.dificultad)}${'○'.repeat(3 - e.dificultad)}</span></span><span aria-label="${e.id in done ? (done[e.id] ? 'superado' : 'por repetir') : 'pendiente'}">${e.id in done ? (done[e.id] ? '✅' : '🔁') : '›'}</span></button>`).join('')}
-   </div>`, { back: 'P05', nav: true });
+  const ok = lista.filter(e => done[e.id]).length;
+  return shell('Camino de combates', `
+   <div class="card resumen"><div class="grow"><span class="eyebrow">${esc(ROLES[U.rol] || U.rol)}</span><b class="big">${ok}</b> <span class="muted">de ${lista.length} combates superados</span>
+    <div class="bar ok" style="margin-top:10px" role="progressbar" aria-label="Combates superados" aria-valuenow="${ok}" aria-valuemin="0" aria-valuemax="${lista.length}"><span style="width:${lista.length ? ok / lista.length * 100 : 0}%"></span></div></div></div>
+   <ul class="list">
+   ${lista.map(e => `<li><button class="row-item" onclick="start('${e.id}')">${chbox(e.canal)}<span class="grow"><b>${esc(e.titulo)}</b><span class="meta"><span>${CANAL_N[e.canal] || e.canal}</span><span class="sep">·</span>${dif(e.dificultad)}${e.generado ? `<span class="pill ia">${ico('sparkles')}IA aprobado</span>` : ''}</span></span>${estadoComb(e.id, done)}${ico('chevron-right')}</button></li>`).join('')}
+   </ul>`, { back: 'P05', nav: true });
 },
 P07() {
   const e = S.esc, m = e.mensaje, fromIns = S.ins.has('from');
   const risky = { correo: 'Responder / abrir', chat: 'Hacer lo que pide', sms: 'Abrir el enlace', presencial: 'Hacer lo que pide' }[e.canal];
   const tl = torneoActual();
-  return shell(`${CANAL[e.canal]} ${esc(e.titulo)}`, `
-   ${tl ? `<p class="small"><span class="tag">🏆 Torneo</span> <span id="tleft2">${fmt(tl.restante_s)}</span></p>` : tono().modoPractica ? '<p class="small"><span class="tag">🌿 Modo práctica · sin reloj</span></p>' : ''}
-   ${e.generado ? '<p class="small"><span class="tag ia">✨ Escenario generado por IA para tu rol</span></p>' : ''}
-   <p class="small muted">Inspecciona lo que te parezca raro y decide qué harías.</p>
-   <div class="card mail">
-    <button class="from ${fromIns ? 'ins' : ''}" onclick="inspect('from')">
-     <span class="small muted">${e.canal === 'presencial' ? 'Situación' : 'De'}</span><br><b>${esc(m.de)}</b>${fromIns ? ' 🔎' : ''}<span class="sr"> (toca para inspeccionar el remitente)</span></button>
-    ${m.asunto ? `<h3 style="margin-top:10px">${esc(m.asunto)}</h3>` : ''}
-    <p>${esc(m.cuerpo)}</p>
-    ${m.enlaces.map((l, i) => `<button class="chip ${S.ins.has('l' + i) ? 'ins' : ''}" onclick="inspect('l${i}')">🔗 ${S.ins.has('l' + i) ? 'Enlace inspeccionado' : 'Ver enlace'}</button>${S.ins.has('l' + i) ? `<div class="peek">${esc(l)}</div>` : ''}`).join('')}
-    ${m.adjuntos.map((a, i) => `<button class="chip ${S.ins.has('a' + i) ? 'ins' : ''}" onclick="inspect('a${i}')">📎 ${esc(a)}</button>${S.ins.has('a' + i) ? `<div class="peek">Tipo: ${esc(a.split('.').pop().toUpperCase())} · Origen externo · No se abrirá</div>` : ''}`).join('')}
-   </div>
-   <div class="row"><button class="btn ghost" onclick="hint()" ${S.hints >= 2 ? 'disabled' : ''}>💡 Pista (${2 - S.hints}) · −10</button>
-   <button class="btn ghost" onclick="go('P16')">🧘 Preguntar</button></div>
+  const tags = [tl ? `<span class="pill brand">${ico('trophy')}Torneo · <span id="tleft2">${fmt(tl.restante_s)}</span></span>` : tono().modoPractica ? `<span class="pill ok">${ico('leaf')}Modo práctica · sin reloj</span>` : '',
+    e.generado ? `<span class="pill ia">${ico('sparkles')}Escenario generado por IA para tu rol</span>` : ''].join('');
+  return shell(esc(e.titulo), `
+   ${tags.trim() ? `<div class="tags">${tags}</div>` : ''}
+   <p class="instr">${ico('search')}Inspecciona lo que te parezca raro y decide qué harías.</p>
+   <article class="msg-card">
+    <button class="msg-from ${fromIns ? 'ins' : ''}" onclick="inspect('from')">
+     <span class="av" aria-hidden="true">${iniciales(m.de.replace(/<.*>/, ''))}</span>
+     <span class="grow"><span class="lbl">${e.canal === 'presencial' ? 'Situación' : 'De'}</span><b>${esc(m.de)}</b></span>
+     <span class="insp">${fromIns ? ico('eye') + 'Revisado' : ico('search') + 'Inspeccionar'}</span><span class="sr"> (toca para inspeccionar el remitente)</span></button>
+    ${m.asunto ? `<h3 class="msg-subj">${esc(m.asunto)}</h3>` : ''}
+    <div class="msg-body">${esc(m.cuerpo)}</div>
+    ${m.enlaces.length || m.adjuntos.length ? `<div class="msg-attach">
+    ${m.enlaces.map((l, i) => `<button class="chip ${S.ins.has('l' + i) ? 'ins' : ''}" onclick="inspect('l${i}')">${ico('link')}${S.ins.has('l' + i) ? 'Enlace inspeccionado' : 'Ver enlace'}</button>${S.ins.has('l' + i) ? `<div class="peek">${esc(l)}</div>` : ''}`).join('')}
+    ${m.adjuntos.map((a, i) => `<button class="chip ${S.ins.has('a' + i) ? 'ins' : ''}" onclick="inspect('a${i}')">${ico('clip')}${esc(a)}</button>${S.ins.has('a' + i) ? `<div class="peek">Tipo: ${esc(a.split('.').pop().toUpperCase())} · Origen externo · No se abrirá</div>` : ''}`).join('')}</div>` : ''}
+   </article>
+   <div class="toolbar"><button class="btn secondary sm" onclick="hint()" ${S.hints >= 2 ? 'disabled' : ''}>${ico('bulb')}Pista <span class="count">${2 - S.hints}</span><span class="sub">−10 pts</span></button>
+   <button class="btn secondary sm" onclick="go('P16')">${ico('sensei')}Preguntar al sensei</button></div>
    <div id="hintbox" aria-live="polite">${S.hints ? sensei(hintText(), 'hmm') : ''}</div>
-   <p class="small muted">🎙️ Di "reportar", "verificar", "legítimo" o "pista".</p>`,
-  { back: S.torneo ? 'P12' : 'P06', footer: `<div class="actions" role="group" aria-label="Acciones">
-    <button class="btn primary" onclick="decide('reportar')">🚩 Reportar</button>
-    <button class="btn" onclick="decide('verificar')">☎️ Verificar por otro canal</button>
-    <button class="btn" onclick="confirmarRiesgo()">${risky}</button>
-    <button class="btn" onclick="decide('legitimo')">✔️ Es legítimo</button></div>` });
+   <p class="voice-hint">${ico('mic')}Di "reportar", "verificar", "legítimo" o "pista".</p>`,
+  { back: S.torneo ? 'P12' : 'P06', icono: `<span class="ch" aria-hidden="true">${ico(CANAL_ICO[e.canal])}</span>`, footer: `<div class="actions" role="group" aria-label="Acciones"><div class="actions-in">
+    <button class="btn primary" onclick="decide('reportar')">${ico('flag')}Reportar</button>
+    <button class="btn secondary" onclick="decide('verificar')">${ico('phone-fwd')}Verificar por otro canal</button>
+    <button class="btn secondary" onclick="confirmarRiesgo()">${ico('arrow-right')}${risky}</button>
+    <button class="btn secondary" onclick="decide('legitimo')">${ico('check')}Es legítimo</button></div></div>` });
 },
 P08() {
   const e = S.esc;
-  if (S.turn === -1) return `<div class="call"><span class="sid" style="align-self:flex-end">P08</span>
-    <div class="who"><div class="avatar" aria-hidden="true">📞</div><h2>${esc(callerName(e))}</h2><p style="color:#bdb5a6">Llamada entrante · +51 1 6${esc(e.id.slice(1, 4))}4 2210</p></div>
-    <p style="text-align:center;color:#bdb5a6">Contesta y escucha. Puedes responder hablando o escribiendo. Di "contestar" o "colgar".</p>
-    <div class="callbtns"><button class="round red" aria-label="Rechazar llamada" onclick="endCall('rechazar')">✕</button>
-    <button class="round green" aria-label="Contestar llamada" onclick="answer()">✆</button></div></div>`;
+  if (S.turn === -1) return `<div class="call"><div class="call-in">
+    <div class="call-top"><span class="call-tag">${ico('phone')}Llamada entrante</span><span class="sid">P08</span></div>
+    <div class="who"><div class="avatar ring" aria-hidden="true">${ico('user')}</div><h2>${esc(callerName(e))}</h2><p>+51 1 6${esc(e.id.slice(1, 4))}4 2210</p></div>
+    <p class="call-help">Contesta y escucha. Puedes responder hablando o escribiendo. Di "contestar" o "colgar".</p>
+    <div class="callbtns"><div class="cb"><button class="round red" aria-label="Rechazar llamada" onclick="endCall('rechazar')">${ico('phone-off')}</button><span aria-hidden="true">Rechazar</span></div>
+    <div class="cb"><button class="round green" aria-label="Contestar llamada" onclick="answer()">${ico('phone')}</button><span aria-hidden="true">Contestar</span></div></div></div></div>`;
   const line = e.guion[Math.min(S.turn, e.guion.length - 1)];
   const stt = VOZ.disponibleSTT() && U.voz;
-  return `<div class="call"><div style="display:flex;justify-content:space-between"><span>${esc(callerName(e))} · turno ${S.turn + 1}/${e.guion.length}</span><span class="sid">P08</span></div>
-   ${U.subs ? `<div class="subs" aria-live="polite"><span class="small" style="color:#bdb5a6">Atacante dice:</span><br>${esc(line)}</div>` : '<div class="subs">🔊 Escucha al atacante… (subtítulos desactivados)</div>'}
-   <div id="you" class="small" style="color:#bdb5a6;min-height:22px" aria-live="polite">${S.parcial ? `<span class="parcial">🎙️ ${esc(S.parcial)}</span>` : S.lastReply ? `Tú: “${esc(S.lastReply)}”` : ''}</div>
+  return `<div class="call"><div class="call-in">
+   <div class="call-top"><span class="call-tag">${ico('phone')}${esc(callerName(e))}</span><span>Turno ${S.turn + 1} de ${e.guion.length} <span class="sid">P08</span></span></div>
+   ${U.subs ? `<div class="subs" aria-live="polite"><span class="lbl">${ico('captions')}Atacante dice</span>${esc(line)}</div>` : `<div class="subs"><span class="lbl">${ico('volume')}Escucha al atacante</span>Subtítulos desactivados</div>`}
+   <div id="you" aria-live="polite">${S.parcial ? `<span class="parcial">${ico('mic')} ${esc(S.parcial)}</span>` : S.lastReply ? `Tú: “${esc(S.lastReply)}”` : ''}</div>
+   <p class="quick-t">Respuestas rápidas</p>
    <div class="quick" role="group" aria-label="Respuestas rápidas">
     <button onclick="reply('No comparto códigos por teléfono, voy a colgar.')">“No comparto códigos por teléfono, voy a colgar.”</button>
     <button onclick="reply('Le devuelvo la llamada al número oficial.')">“Le devuelvo la llamada al número oficial.”</button>
     <button onclick="reply('Ya, ahí le doy el dato.')">“Ya, ahí le doy el dato.”</button>
     <button onclick="reply('¿Me puede repetir de qué área es?')">“¿Me puede repetir de qué área es?”</button></div>
-   <form onsubmit="event.preventDefault();reply(this.t.value)" style="display:flex;gap:6px;margin-top:6px"><input name="t" type="text" placeholder="Escribe tu respuesta" aria-label="Escribe tu respuesta"><button class="btn" style="width:auto;margin:0" aria-label="Enviar">↵</button></form>
+   <form class="call-form" onsubmit="event.preventDefault();reply(this.t.value)"><input name="t" type="text" placeholder="Escribe tu respuesta" aria-label="Escribe tu respuesta" autocomplete="off"><button class="send" aria-label="Enviar">${ico('send')}</button></form>
+   ${S.cargando.evaluar ? `<p class="call-loading" role="status"><span class="cargando" aria-hidden="true"></span>El sensei analiza tu respuesta…</p>` : ''}
    ${stt ? `<p class="estadovoz" aria-live="polite">${VOZ.textoEstado()}</p>` : ''}
-   <div class="callbtns"><button class="round micvoz" id="micbtn" aria-label="${stt ? 'Micrófono: tócalo para hablar o para detener' : 'Reconocimiento de voz no disponible'}" onclick="talk()" ${stt ? '' : 'disabled'}>🎙️</button>
-   <button class="round" style="background:#4a443b" aria-label="Repetir lo que dijo" onclick="repetirLinea()">↻</button>
-   <button class="round red" aria-label="Colgar" onclick="endCall('colgar')">✕</button></div>
-   ${S.cargando.evaluar ? '<p class="small" style="text-align:center;color:#bdb5a6"><span class="cargando"></span> El sensei analiza tu respuesta…</p>' : ''}</div>`;
+   <div class="callbtns"><div class="cb"><button class="round micvoz" id="micbtn" aria-label="${stt ? 'Micrófono: tócalo para hablar o para detener' : 'Reconocimiento de voz no disponible'}" onclick="talk()" ${stt ? '' : 'disabled'}>${ico('mic')}</button><span aria-hidden="true">Hablar</span></div>
+   <div class="cb"><button class="round" aria-label="Repetir lo que dijo" onclick="repetirLinea()">${ico('repeat')}</button><span aria-hidden="true">Repetir</span></div>
+   <div class="cb"><button class="round red" aria-label="Colgar" onclick="endCall('colgar')">${ico('phone-off')}</button><span aria-hidden="true">Colgar</span></div></div></div></div>`;
 },
 P09() {
   const e = S.esc, r = S.result;
   const found = e.senales.map((s, i) => i < r.seen);
   const tn = tono();
+  const titulo = r.ok ? 'Ataque detectado' : (e.es_ataque ? 'Esta vez te la jugaron' : 'Era un mensaje legítimo');
   return shell('Debrief del sensei', `
-   <div class="result ${r.ok ? 'ok' : 'bad'}"><b style="font-size:1.1em">${r.ok ? '✅ Ataque detectado' : (e.es_ataque ? '🎭 Esta vez te la jugaron' : '🤔 Era un mensaje legítimo')}</b>
-   <p class="small" style="margin:.3em 0 0">${esc(r.detail)}</p></div>
-   ${sensei(`${RG.fraseSensei(r.ok, tn.humor)}<br><br>${esc(e.debrief)}${r.comentario ? `<br><br><i>${esc(r.comentario)}</i>` : ''}`, r.ok ? 'feliz' : 'hmm')}
-   <div class="card" style="margin-top:12px"><h3>Señales ${e.es_ataque ? 'de alerta' : 'de que era legítimo'}</h3>
-    ${e.senales.map((s, i) => `<div class="sig"><b class="${found[i] ? 'stamp' : ''}">${found[i] ? '✔' : '•'}</b><span>${esc(s)}</span></div>`).join('')}
-    <p class="small muted">✔ = lo revisaste durante el combate</p></div>
-   <div class="card"><h3>Qué hacer la próxima vez</h3><p>${actionText(e)}</p></div>
-   <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>Puntos de este combate${r.offline ? ' <span class="small muted">(se sincroniza luego)</span>' : ''}</span><b style="font-size:1.3em">+${r.pts}</b></div>
-   ${r.logros && r.logros.length ? `<div class="card"><h3>Nuevo logro</h3>${r.logros.map(l => `<span class="logro">${RG.LOGROS[l]}</span>`).join('')}</div>` : ''}
-   <div class="row"><button class="btn ghost" onclick="hablar(document.querySelector('.bubble').innerText)">🔊 Escuchar</button>
-   <button class="btn ghost" onclick="S.senseiEsc='${e.id}';go('P16')">🧘 Preguntar al sensei</button></div>
-   <h3>¿Cómo te quedaste?</h3><div class="emo" id="emopost">${[['😄', 'bien'], ['🙂', 'normal'], ['😕', 'confundido'], ['😣', 'frustrado']].map(([x, l]) => `<button aria-label="${l}" onclick="emocionPost('${l}')">${x}<small>${l}</small></button>`).join('')}</div>
-   <button class="btn primary" onclick="${S.torneo ? "go('P12')" : 'siguienteCombate()'}">${S.torneo ? 'Volver al torneo' : 'Siguiente combate'}</button>
-   <button class="btn" onclick="S.torneo=null;go('P05')">Volver al dojo</button>`);
+   <section class="result ${r.ok ? 'ok' : 'bad'}"><span class="ri" aria-hidden="true">${ico(r.ok ? 'shield-check' : e.es_ataque ? 'alert' : 'info')}</span>
+    <div class="grow"><h2>${titulo}</h2><p>${esc(r.detail)}</p></div>
+    <div class="result-pts"><b class="stamp">+${r.pts}</b><span>puntos${r.offline ? '<br>se sincroniza luego' : ''}</span></div></section>
+   ${sensei(`${RG.fraseSensei(r.ok, tn.humor)}<br><br>${esc(e.debrief)}${r.comentario ? `<br><br><i>${esc(r.comentario)}</i>` : ''}`, r.ok ? 'feliz' : 'hmm', 52)}
+   <div class="toolbar" style="margin-top:12px"><button class="btn secondary sm" onclick="hablar(document.querySelector('.bubble').innerText)">${ico('volume')}Escuchar</button>
+   <button class="btn secondary sm" onclick="S.senseiEsc='${e.id}';go('P16')">${ico('sensei')}Preguntar al sensei</button></div>
+   <div class="grid-2" style="margin-top:6px">
+    <article class="card"><h3>${ico('search')}Señales ${e.es_ataque ? 'de alerta' : 'de que era legítimo'}</h3>
+     <ul class="checklist">${e.senales.map((s, i) => `<li><span class="ck ${found[i] ? 'si stamp' : ''}" aria-label="${found[i] ? 'Revisada' : 'No revisada'}">${found[i] ? ico('check') : ''}</span><span>${esc(s)}</span></li>`).join('')}</ul>
+     <p class="help">Marcadas en verde: las revisaste durante el combate.</p></article>
+    <article class="card"><h3>${ico('target')}Qué hacer la próxima vez</h3><p>${actionText(e)}</p>
+     ${r.logros && r.logros.length ? `<p class="eyebrow" style="margin-top:16px">Nuevo logro</p>${r.logros.map(logroTag).join('')}` : ''}</article>
+   </div>
+   <article class="card"><h3>${ico('heart')}¿Cómo te quedaste?</h3><div class="emo" id="emopost">${['bien', 'normal', 'confundido', 'frustrado'].map(l => `<button aria-label="${l}" onclick="emocionPost('${l}')">${cara(l)}<span>${l}</span></button>`).join('')}</div></article>
+   <div class="acciones-fin"><button class="btn primary lg" onclick="${S.torneo ? "go('P12')" : 'siguienteCombate()'}">${S.torneo ? 'Volver al torneo' : 'Siguiente combate'} ${ico('arrow-right')}</button>
+   <button class="btn secondary lg" onclick="S.torneo=null;go('P05')">Volver al dojo</button></div>`, { ancho: '' });
 },
 P10() {
   const b = belt();
   const tac = Object.keys(TAC).map(t => { const s = U.stats[t]; return [t, s && s.total ? Math.round(s.ok / s.total * 100) : null]; }).sort((a, c) => (a[1] ?? 101) - (c[1] ?? 101));
   const ritmo = U.ritmo && U.ritmo.n ? Math.round(U.ritmo.msProm / 1000) : null;
+  const det = U.hist.filter(h => h.ok).length;
+  const stat = (i, k, v) => `<div class="stat"><span class="k">${ico(i)}${k}</span><span class="v">${v}</span></div>`;
   return shell('Mi progreso', `
-   <div class="card">${beltTag(b)}<p class="small muted">${U.puntos} pts · ${U.hist.length} combates · ${U.hist.filter(h => h.ok).length} detectados${ritmo ? ` · ritmo medio ${ritmo} s por combate` : ''}</p>
-   <div style="display:flex;gap:3px" aria-hidden="true">${BELTS.map((x, i) => `<i title="${x.n}" style="flex:1;height:12px;border-radius:3px;border:1px solid #0003;background:${i <= b ? x.c : '#e8e2d4'}"></i>`).join('')}</div></div>
-   <div class="card"><h3>📓 Diario del guardián</h3><p>${esc(RG.diario(U))}</p>
-   ${(U.logros || []).length ? `<p class="small muted">Logros</p>${U.logros.map(l => `<span class="logro">${RG.LOGROS[l] || l}</span>`).join('')}` : ''}</div>
-   <div class="card"><h3>Acierto por táctica</h3><p class="small muted">Las más débiles primero. El dojo te pondrá más de estas.</p>
-   ${tac.map(([t, p]) => `<div style="margin:8px 0"><div class="small" style="display:flex;justify-content:space-between"><span>${TAC[t]}</span><b>${p == null ? '—' : p + '%'}</b></div><div class="bar"><span style="width:${p ?? 0}%;background:${p == null ? 'transparent' : p < 60 ? 'var(--bad)' : 'var(--ok)'}"></span></div></div>`).join('')}</div>
-   <div class="card"><h3>Historial</h3>${U.hist.length ? U.hist.slice(0, 10).map(h => `<div class="score"><span>${CANAL[h.canal] || ''} ${esc(h.t || h.id)}</span><span>${h.ok ? '✅' : '🔁'} +${h.pts}</span></div>`).join('') : '<p class="small muted">Aún no tienes combates.</p>'}</div>
-   <button class="btn ghost" onclick="window.print()">📄 Exportar mi progreso en PDF</button>`, { back: 'P05', nav: true });
+   <div class="stats">${stat('award', 'Puntos', U.puntos)}${stat('layers', 'Combates', U.hist.length)}${stat('shield-check', 'Detectados', `${det}${U.hist.length ? ` <small>${Math.round(det / U.hist.length * 100)}%</small>` : ''}`)}${stat('clock', 'Ritmo medio', ritmo ? `${ritmo} <small>s / combate</small>` : '—')}</div>
+   <article class="card"><div class="card-head"><h3>Camino de cinturones</h3>${beltTag(b)}</div>
+    <div class="belt-track" role="img" aria-label="Cinturón ${BELTS[b].n}, ${b + 1} de ${BELTS.length}">${BELTS.map((x, i) => `<div class="bt ${i <= b ? 'on' : ''} ${i === b ? 'actual' : ''}" title="${x.n}"><i style="background:${x.c}"></i><small>${x.n}</small></div>`).join('')}</div></article>
+   <div class="grid-2">
+    <article class="card"><h3>${ico('chart')}Acierto por táctica</h3><p class="help" style="margin:-6px 0 6px">Las más débiles primero. El dojo te pondrá más de estas.</p>
+     ${tac.map(([t, p]) => `<div class="tac"><div class="tl"><span>${TAC[t]}</span><b>${p == null ? '—' : p + '%'}</b></div><div class="bar"><span style="width:${p ?? 0}%;background:${p == null ? 'transparent' : p < 60 ? 'var(--bad)' : 'var(--ok)'}"></span></div></div>`).join('')}</article>
+    <article class="card"><h3>${ico('book')}Diario del guardián</h3><p>${esc(RG.diario(U))}</p>
+     ${(U.logros || []).length ? `<p class="eyebrow" style="margin-top:16px">Logros</p>${U.logros.map(logroTag).join('')}` : ''}</article>
+   </div>
+   <article class="card"><h3>${ico('clock')}Historial</h3>${U.hist.length ? `<ul class="list hist" style="gap:0">${U.hist.slice(0, 10).map(h => `<li>${chbox(h.canal || 'correo')}<span class="grow">${esc(h.t || h.id)}</span>${h.ok ? `<span class="pill ok">${ico('check')}Detectado</span>` : `<span class="pill warn">${ico('repeat')}Repetir</span>`}<span class="pts">+${h.pts}</span></li>`).join('')}</ul>` : vacio('target', 'Aún no tienes combates', 'Tu primer combate aparecerá aquí.')}</article>
+   <button class="btn secondary auto" onclick="window.print()">${ico('file')}Exportar mi progreso en PDF</button>`, { back: 'P05', nav: true });
 },
 P11() {
   if (!API.enLinea) return shell('Salas', offlineCard(), { back: 'P05', nav: true });
   const salas = S.salas;
-  return shell('Salas', `
-   <div class="card"><h3>Unirme a una sala</h3><form class="row" onsubmit="event.preventDefault();unirse(this.c.value)"><input name="c" type="text" aria-label="Código de sala" placeholder="Código (ej. K4L9PX)" maxlength="6" style="text-transform:uppercase"><button class="btn" style="flex:0 0 90px;margin:0">Unirme</button></form>
-   <button class="btn ghost small" onclick="explicarQR()">📷 Escanear QR</button></div>
-   ${salas == null ? '<p><span class="cargando"></span> Cargando salas…</p>' : salas.length ? salas.map(s => {
+  const lista = salas == null ? `<div class="skel"></div><div class="skel" style="height:180px"></div><p class="sr" role="status">Cargando salas…</p>` : salas.length ? salas.map(s => {
     const t = s.torneos.find(x => x.estado === 'en_curso'); const prox = s.torneos.find(x => x.estado === 'programado');
-    return `<div class="card"><span class="tag">Tu sala</span><span class="tag">🟢 ${s.conectados} conectados</span><h3>${esc(s.nombre)}</h3>
-     <p class="small muted">Código <b>${s.codigo}</b> · ${s.equipos.length} equipos · ${s.miembros.length} miembros <button class="chip" onclick="verQR('${s.codigo}')">🔳 QR</button></p>
-     ${s.miembros.slice(0, 6).map(m => `<div class="score small"><span>${esc(m.nombre)} <span class="muted">(${esc(m.equipo)})</span></span><span>${m.conectado ? '🟢' : '⚪'}</span></div>`).join('')}
-     ${t ? `<div class="card" style="margin-top:10px"><span class="tag">🏆 Torneo en curso</span><h3>${esc(t.nombre)}</h3><p class="small muted">${t.escenarios.length} combates · quedan ${fmt(t.restante_s)} · todos reciben el mismo set</p>
-       <button class="btn primary" onclick="entrarTorneo('${s.codigo}','${t.id}')">Entrar al torneo</button></div>` : prox ? `<p class="small">Próximo torneo: <b>${esc(prox.nombre)}</b> · ${new Date(prox.inicio).toLocaleString('es-PE')}</p>` : '<p class="small muted">No hay torneos activos.</p>'}
-     <button class="btn" onclick="verTablero('${s.codigo}')">🥋 Tablero de cinturones</button></div>`;
-  }).join('') : '<p class="small muted">Todavía no estás en ninguna sala.</p>'}
-   <div class="card"><h3>Crear una sala</h3><form onsubmit="event.preventDefault();crearSala(this.n.value,this.e.value)">
-   <input name="n" type="text" aria-label="Nombre de la sala" placeholder="Nombre (ej. Liga de noviembre)" required>
-   <p></p><input name="e" type="text" aria-label="Equipos separados por coma" placeholder="Equipos separados por coma" value="Equipo Rojo, Equipo Azul">
-   <button class="btn">➕ Crear sala</button></form></div>`, { back: 'P05', nav: true });
+    return `<article class="card">
+     <div class="room-head"><div><span class="eyebrow">Tu sala</span><h3>${esc(s.nombre)}</h3><p class="meta"><span>Código <b class="mono">${s.codigo}</b></span><span class="sep">·</span><span>${s.equipos.length} equipos</span><span class="sep">·</span><span>${s.miembros.length} miembros</span></p></div>
+      <div class="room-actions"><span class="pill ok"><span class="dot on"></span>${s.conectados} conectados</span><button class="btn secondary sm" onclick="verQR('${s.codigo}')">${ico('qr')}QR</button></div></div>
+     ${t ? `<div class="callout">${ico('trophy')}<div class="grow"><span class="eyebrow brand" style="margin:0">Torneo en curso</span><h4>${esc(t.nombre)}</h4><p class="small muted" style="margin:0">${t.escenarios.length} combates · quedan ${fmt(t.restante_s)} · todos reciben el mismo set</p>
+       <button class="btn primary auto" onclick="entrarTorneo('${s.codigo}','${t.id}')">Entrar al torneo ${ico('arrow-right')}</button></div></div>`
+       : prox ? `<div class="alert info">${ico('clock')}<span>Próximo torneo: <b>${esc(prox.nombre)}</b> · ${new Date(prox.inicio).toLocaleString('es-PE')}</span></div>` : `<p class="small muted">No hay torneos activos.</p>`}
+     <p class="eyebrow">Miembros</p>
+     <ul class="members">${s.miembros.slice(0, 6).map(m => `<li><span class="ma" aria-hidden="true">${iniciales(m.nombre)}</span><span class="grow">${esc(m.nombre)} <span class="muted small">· ${esc(m.equipo)}</span></span><span class="dot ${m.conectado ? 'on' : ''}" role="img" aria-label="${m.conectado ? 'conectado' : 'desconectado'}"></span></li>`).join('')}</ul>
+     <button class="btn secondary" onclick="verTablero('${s.codigo}')">${ico('award')}Tablero de cinturones</button></article>`;
+  }).join('') : `<div class="card">${vacio('users', 'Todavía no estás en ninguna sala', 'Únete con el código que te compartan o crea una para tu equipo.')}</div>`;
+  return shell('Salas', `
+   <div class="salas-grid">
+    <article class="card c-join"><h3>${ico('users')}Unirme a una sala</h3>
+     <form class="inline-form" onsubmit="event.preventDefault();unirse(this.c.value)"><input name="c" type="text" class="code-input" aria-label="Código de sala" placeholder="Código (ej. K4L9PX)" maxlength="6" autocomplete="off"><button class="btn primary">Unirme</button></form>
+     <button class="btn link sm" style="margin-top:8px" onclick="explicarQR()">${ico('camera')}Escanear QR</button></article>
+    <div class="c-salas">${lista}</div>
+    <article class="card c-crear"><h3>${ico('plus')}Crear una sala</h3><form onsubmit="event.preventDefault();crearSala(this.n.value,this.e.value)">
+     <div class="field"><label for="sn">Nombre</label><input id="sn" name="n" type="text" placeholder="Ej. Liga de noviembre" required></div>
+     <div class="field"><label for="se">Equipos</label><input id="se" name="e" type="text" value="Equipo Rojo, Equipo Azul" aria-describedby="seh"><p id="seh" class="help">Sepáralos con comas.</p></div>
+     <button class="btn secondary">${ico('plus')}Crear sala</button></form></article>
+   </div>`, { back: 'P05', nav: true, ancho: 'wide' });
 },
 P12() {
   const t = torneoActual(); const s = S.sala;
-  if (!t || !s) return shell('Torneo', `<p>No hay un torneo activo.</p><button class="btn" onclick="go('P11')">Ir a salas</button>`, { back: 'P11' });
+  if (!t || !s) return shell('Torneo', `<div class="card">${vacio('trophy', 'No hay un torneo activo', 'Cuando tu sala tenga un torneo en curso podrás entrar desde Salas.')}<button class="btn primary" onclick="go('P11')">Ir a salas</button></div>`, { back: 'P11' });
   const done = new Set(U.hist.map(h => h.id));
   const st = Object.entries(t.marcador || {}).sort((a, b) => b[1] - a[1]);
   const mio = (s.miembros.find(m => m.id === U.id) || {}).equipo;
   const fin = t.estado === 'finalizado';
   return shell(esc(t.nombre), `
-   <div class="card" style="display:flex;justify-content:space-between"><span>⏱️ ${fin ? 'Torneo terminado' : 'Tiempo restante'}</span><b id="tleft">${fin ? '🏁' : fmt(t.restante_s)}</b></div>
-   ${tono().modoPractica ? sensei('Hoy elegiste ir con calma. El torneo tiene reloj, pero puedes jugar a tu ritmo: cada punto suma igual al equipo.', 'ok') : ''}
-   <div class="card" aria-live="polite" id="marcador"><h3>${fin ? '🏆 Podio de equipos' : 'Marcador en vivo'}</h3>${st.map(([n, p], i) => `<div class="score ${n === mio ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || i + 1 + '.'} ${esc(n)}${n === mio ? ' (tu equipo)' : ''}</span><span>${p} pts</span></div>`).join('')}
-   <p class="small muted" id="ultimo">${S.ultimoPunto ? esc(S.ultimoPunto) : ''}</p></div>
-   ${fin ? '' : `<h3>Combates del torneo</h3><div class="list">${t.escenarios.map(id => { const e = buscarEsc(id); if (!e) return ''; return `<button class="item" onclick="start('${id}')"><span class="ico" aria-hidden="true">${CANAL[e.canal]}</span><span class="grow"><b>${esc(e.titulo)}</b><br><span class="small muted">${e.canal}</span></span><span>${done.has(id) ? '✅' : '›'}</span></button>`; }).join('')}</div>`}
-   <p class="small muted">Los puntos se suman al equipo. En el tablero nunca se muestran los errores individuales.</p>`, { back: 'P11' });
+   <div class="card timer-card"><span class="ti" aria-hidden="true">${ico(fin ? 'flag' : 'clock')}</span><div class="grow"><span class="eyebrow">${fin ? 'Torneo terminado' : 'Tiempo restante'}</span><span class="small" style="color:#d2d4d9">Sala ${esc(s.nombre)}</span></div><b id="tleft" class="timer">${fin ? 'Fin' : fmt(t.restante_s)}</b></div>
+   ${tono().modoPractica ? `<div style="margin-bottom:16px">${sensei('Hoy elegiste ir con calma. El torneo tiene reloj, pero puedes jugar a tu ritmo: cada punto suma igual al equipo.', 'ok')}</div>` : ''}
+   <div class="grid-2">
+    <article class="card" aria-live="polite" id="marcador"><h3>${ico('trophy')}${fin ? 'Podio de equipos' : 'Marcador en vivo'}</h3>
+     <ol class="ranking">${st.map(([n, p], i) => `<li class="${n === mio ? 'me' : ''}"><span class="rank r${i + 1}">${i + 1}</span><span class="grow">${esc(n)}${n === mio ? ' <span class="pill brand">Tu equipo</span>' : ''}</span><span class="pts">${p} pts</span></li>`).join('')}</ol>
+     <p class="help" id="ultimo">${S.ultimoPunto ? esc(S.ultimoPunto) : ''}</p></article>
+    ${fin ? '' : `<article class="card"><h3>${ico('target')}Combates del torneo</h3><ul class="list">${t.escenarios.map(id => { const e = buscarEsc(id); if (!e) return ''; return `<li><button class="row-item" onclick="start('${id}')">${chbox(e.canal)}<span class="grow"><b>${esc(e.titulo)}</b><span class="meta">${CANAL_N[e.canal] || e.canal}</span></span>${done.has(id) ? `<span class="pill ok">${ico('check')}Hecho</span>` : ico('chevron-right')}</button></li>`; }).join('')}</ul></article>`}
+   </div>
+   <p class="help" style="margin-top:16px">${ico('info')} Los puntos se suman al equipo. En el tablero nunca se muestran los errores individuales.</p>`, { back: 'P11', ancho: 'wide' });
 },
 P13() {
   const d = S.tablero;
-  return shell('Tablero de cinturones', !API.enLinea ? offlineCard() : !d ? '<p><span class="cargando"></span> Cargando…</p>' : `
-   <div class="tabs" role="tablist"><button role="tab" aria-selected="${S.boardTab === 'equipos'}" onclick="S.boardTab='equipos';render()">Equipos</button><button role="tab" aria-selected="${S.boardTab === 'ind'}" onclick="S.boardTab='ind';render()">Individual</button></div>
-   <div class="card">${S.boardTab === 'equipos' ? d.equipos.map((t, i) => `<div class="score"><span>${i + 1}. ${esc(t.nombre)}</span><span>${t.puntos} pts</span></div>`).join('')
-     : d.individual.map((x, i) => `<div class="score ${x.yo ? 'me' : ''}"><span>${i + 1}. ${esc(x.nombre)}${x.yo ? ' (tú)' : ''} <span class="small muted">${esc(x.equipo)}</span></span><span>${beltTag(x.cinturon).replace('Cinturón ', '')}</span></div>`).join('')}</div>
-   <p class="small muted">Solo se muestran cinturones, nunca errores. ¿Prefieres no aparecer con tu nombre? Activa un alias en Ajustes.</p>`, { back: 'P11', nav: true });
+  return shell('Tablero de cinturones', !API.enLinea ? offlineCard() : !d ? cargandoFila() : `
+   <div class="tabs" role="tablist" aria-label="Tipo de tablero"><button role="tab" aria-selected="${S.boardTab === 'equipos'}" onclick="S.boardTab='equipos';render()">${ico('users')}Equipos</button><button role="tab" aria-selected="${S.boardTab === 'ind'}" onclick="S.boardTab='ind';render()">${ico('user')}Individual</button></div>
+   <div class="card" role="tabpanel"><ol class="ranking">${S.boardTab === 'equipos' ? d.equipos.map((t, i) => `<li><span class="rank r${i + 1}">${i + 1}</span><span class="grow">${esc(t.nombre)}</span><span class="pts">${t.puntos} pts</span></li>`).join('')
+     : d.individual.map((x, i) => `<li class="${x.yo ? 'me' : ''}"><span class="rank r${i + 1}">${i + 1}</span><span class="grow">${esc(x.nombre)}${x.yo ? ' <span class="pill brand">Tú</span>' : ''} <span class="small muted">· ${esc(x.equipo)}</span></span>${beltTag(x.cinturon).replace('Cinturón ', '')}</li>`).join('')}</ol></div>
+   <div class="alert info">${ico('eye-off')}<span>Solo se muestran cinturones, nunca errores. ¿Prefieres no aparecer con tu nombre? Activa un alias en <button class="btn link sm" style="display:inline;min-height:0;padding:0;margin:0" onclick="go('P14')">Ajustes</button>.</span></div>`, { back: 'P11', nav: true });
 },
 P14() {
+  const pend = API.pendientes();
   return shell('Ajustes', `
-   <h3>Rol</h3><select class="full" aria-label="Rol" onchange="guardarPrefs({rol:this.value})">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${U.rol === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
-   <h3 style="margin-top:16px">Tono del sensei</h3>${humorSeg()}
-   <h3 style="margin-top:16px">Voz y accesibilidad</h3>${prefs()}
-   <p class="small"><b>Velocidad de la voz</b></p><div class="seg" role="group" aria-label="Velocidad de la voz">${[[0.85, 'Lenta'], [1, 'Normal'], [1.15, 'Rápida']].map(([v, l]) => `<button aria-pressed="${(U.rate || 1) === v}" onclick="guardarPrefs({rate:${v}});render();hablar('Así sueno a esta velocidad')">${l}</button>`).join('')}</div>
-   <button class="btn ghost" onclick="localStorage.removeItem('cyberdojo_checkin');go('P05')">Hacer check-in emocional</button>
-   <button class="btn ghost" onclick="comandosVoz()">🎙️ Ver comandos de voz</button>
-   <button class="btn ghost" onclick="sincronizarAhora()">🔄 Sincronizar ahora ${API.pendientes() ? `(${API.pendientes()} pendientes)` : ''}</button>
-   <p class="small muted">Cuenta: ${esc(U.email || 'sin sesión')} · ${API.enLinea ? 'conectado al servidor' : 'sin conexión'}</p>
-   <button class="btn ghost" onclick="salir()">Cerrar sesión</button>`, { back: 'P05', nav: true });
+   <div class="settings">
+    <section><h3>Perfil</h3><div class="card"><div class="field" style="margin:0"><label for="srol">Área de trabajo</label><select id="srol" class="full" onchange="guardarPrefs({rol:this.value})">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${U.rol === k ? 'selected' : ''}>${v}</option>`).join('')}</select><p class="help">Define qué combates te tocan.</p></div></div></section>
+    <section><h3>Sensei</h3><div class="card"><div class="field"><span class="label" id="lt">Tono</span>${humorSeg()}</div>
+     <div class="field" style="margin:0"><span class="label">Velocidad de la voz</span><div class="seg" role="group" aria-label="Velocidad de la voz">${[[0.85, 'Lenta'], [1, 'Normal'], [1.15, 'Rápida']].map(([v, l]) => `<button aria-pressed="${(U.rate || 1) === v}" onclick="guardarPrefs({rate:${v}});render();hablar('Así sueno a esta velocidad')">${l}</button>`).join('')}</div></div></div></section>
+    <section class="full-span"><h3>Voz y accesibilidad</h3><div class="card">${prefs()}</div></section>
+    <section><h3>Herramientas</h3><div class="acciones-lista">
+     <button onclick="localStorage.removeItem('cyberdojo_checkin');go('P05')"><span class="t-ico" aria-hidden="true">${ico('heart')}</span><span class="grow">Hacer check-in emocional</span>${ico('chevron-right')}</button>
+     <button onclick="comandosVoz()"><span class="t-ico" aria-hidden="true">${ico('mic')}</span><span class="grow">Ver comandos de voz</span>${ico('chevron-right')}</button>
+     <button onclick="sincronizarAhora()"><span class="t-ico" aria-hidden="true">${ico('refresh')}</span><span class="grow">Sincronizar ahora</span>${pend ? `<span class="pill warn">${pend} pendientes</span>` : ico('chevron-right')}</button></div></section>
+    <section><h3>Cuenta</h3><div class="card"><div class="cuenta"><span class="av" aria-hidden="true">${esc(nombreReal().charAt(0).toUpperCase())}</span><div class="grow"><b>${esc(U.nombre || nombreReal())}</b><span>${esc(U.email || 'sin sesión')}</span></div></div>
+     <div style="margin:14px 0">${estadoConexion()}</div><button class="btn secondary" onclick="salir()">${ico('logout')}Cerrar sesión</button></div></section>
+   </div>`, { back: 'P05', nav: true, ancho: 'wide' });
 },
 P15() {
   if (!API.enLinea) return shell('Panel administrador', offlineCard(), { back: 'P05' });
   if (!API.tieneAdmin()) {
-    return shell('Panel administrador', `<div class="card"><h3>Ingreso del responsable de TI</h3>
-     <form onsubmit="event.preventDefault();loginAdmin(this.a.value)"><label for="ad">Correo</label><input id="ad" name="a" type="email" value="javier.huaman@kallpa.test" required>
-     <p class="small muted">La demo incluye un administrador: javier.huaman@kallpa.test. Tu sesión de colaborador se mantiene.</p>
-     <p id="erradm" class="small" style="color:var(--bad)" role="alert"></p><button class="btn primary">Entrar</button></form></div>`, { back: 'P05' });
+    return shell('Panel administrador', `<div class="panel"><div class="panel-head"><span class="eyebrow">Acceso restringido</span><h2>Ingreso del responsable de TI</h2><p>Tu sesión de colaborador se mantiene.</p></div>
+     <form onsubmit="event.preventDefault();loginAdmin(this.a.value)"><div class="field"><label for="ad">Correo</label><div class="input-ico">${ico('mail')}<input id="ad" name="a" type="email" value="javier.huaman@kallpa.test" required></div>
+     <p class="help">La demo incluye un administrador: javier.huaman@kallpa.test.</p></div>
+     <p id="erradm" class="field-error" role="alert"></p><button class="btn primary lg">${ico('shield')}Entrar</button></form></div>`, { back: 'P05', ancho: 'narrow' });
   }
   const t = S.adminTab;
-  const tabs = `<div class="tabs" role="tablist">${[['metricas', 'Métricas'], ['escenarios', 'Escenarios'], ['torneos', 'Torneos']].map(([k, v]) => `<button role="tab" aria-selected="${t === k}" onclick="adminTab('${k}')">${v}</button>`).join('')}</div>`;
-  let body = '<p><span class="cargando"></span> Cargando…</p>';
+  const tabs = `<div class="tabs" role="tablist" aria-label="Secciones del panel">${[['metricas', 'Métricas', 'chart'], ['escenarios', 'Escenarios', 'layers'], ['torneos', 'Torneos', 'trophy']].map(([k, v, i]) => `<button role="tab" aria-selected="${t === k}" onclick="adminTab('${k}')">${ico(i)}${v}</button>`).join('')}</div>`;
+  let body = cargandoFila();
   if (t === 'metricas' && S.metricas) {
     const m = S.metricas; const max = Math.max(...m.semanas.map(s => s.tasa_deteccion || 0), 1);
-    body = `<p class="small muted">${m.colaboradores} colaboradores · ${m.combates} combates registrados</p>
-     <div class="card"><h3>Tasa de detección por área</h3>${m.areas.map(a => a.insuficiente ? `<p class="small">${esc(a.equipo)}: datos insuficientes (menos de 3 personas)</p>` : `<div style="margin:8px 0"><div class="small" style="display:flex;justify-content:space-between"><span>${esc(a.equipo)} <span class="muted">(${a.usuarios} pers.)</span></span><b>${a.tasa_deteccion}%</b></div><div class="bar"><span style="width:${a.tasa_deteccion}%"></span></div><p class="small muted" style="margin:4px 0">Reportan ${a.tasa_reporte}% de los ataques · más débil: ${TAC[a.tactica_mas_debil] || '—'} (${a.tactica_mas_debil_tasa ?? '—'}%)</p></div>`).join('')}</div>
-     <div class="card"><h3>Evolución (últimas 4 semanas)</h3><div class="spark" role="img" aria-label="Tasa de detección por semana: ${m.semanas.map(s => 'semana ' + s.semana + ' ' + (s.tasa_deteccion ?? 0) + '%').join(', ')}">${m.semanas.map(s => `<div style="height:${(s.tasa_deteccion || 0) / max * 100}%"><span>${s.tasa_deteccion ?? '—'}%</span><small>S${s.semana}</small></div>`).join('')}</div><p></p></div>
-     <div class="card"><h3>Lo más débil</h3>${m.tacticas.slice(0, 3).map(x => `<p>${esc(x.nombre)}: ${x.tasa}% de detección</p>`).join('')}<p class="small muted">Sugerencia: programar un torneo con escenarios de ${esc(m.tacticas[0] ? m.tacticas[0].nombre : '')}.</p></div>
-     ${m.emociones ? `<div class="card"><h3>Clima emocional (agregado)</h3><p class="small">${m.emociones.map(e => `${esc(e.valor)} ${e.pct}%`).join(' · ')}</p></div>` : ''}
-     <p class="small muted">${esc(m.nota)}</p>
-     <div class="row"><button class="btn" onclick="exportarCSV()">⬇️ CSV</button><button class="btn" onclick="window.print()">📄 PDF</button></div>`;
+    const ult = m.semanas[m.semanas.length - 1] || {};
+    const kpi = (i, k, v) => `<div class="stat"><span class="k">${ico(i)}${k}</span><span class="v">${v}</span></div>`;
+    body = `<div class="kpis">${kpi('users', 'Colaboradores', m.colaboradores)}${kpi('layers', 'Combates', m.combates)}${kpi('shield-check', 'Detección (última sem.)', ult.tasa_deteccion != null ? ult.tasa_deteccion + '%' : '—')}${kpi('alert', 'Táctica más débil', m.tacticas[0] ? `<small style="font-size:1rem;color:var(--ink);font-weight:650">${esc(m.tacticas[0].nombre)}</small>` : '—')}</div>
+     <div class="grid-2">
+      <article class="card"><h3>${ico('building')}Tasa de detección por área</h3>${m.areas.map(a => a.insuficiente ? `<div class="area-row"><div class="tl"><span>${esc(a.equipo)}</span></div><p class="small muted" style="margin:0">Datos insuficientes (menos de 3 personas)</p></div>` : `<div class="area-row"><div class="tl"><span>${esc(a.equipo)} <span class="muted small">(${a.usuarios} pers.)</span></span><b>${a.tasa_deteccion}%</b></div><div class="bar"><span style="width:${a.tasa_deteccion}%"></span></div><p class="help">Reportan ${a.tasa_reporte}% de los ataques · más débil: ${TAC[a.tactica_mas_debil] || '—'} (${a.tactica_mas_debil_tasa ?? '—'}%)</p></div>`).join('')}</article>
+      <article class="card"><h3>${ico('progress')}Evolución (últimas 4 semanas)</h3><div class="spark" role="img" aria-label="Tasa de detección por semana: ${m.semanas.map(s => 'semana ' + s.semana + ' ' + (s.tasa_deteccion ?? 0) + '%').join(', ')}">${m.semanas.map(s => `<div style="height:${(s.tasa_deteccion || 0) / max * 100}%"><span>${s.tasa_deteccion ?? '—'}%</span><small>S${s.semana}</small></div>`).join('')}</div></article>
+      <article class="card"><h3>${ico('alert')}Lo más débil</h3><ol class="ranking">${m.tacticas.slice(0, 3).map((x, i) => `<li><span class="rank">${i + 1}</span><span class="grow">${esc(x.nombre)}</span><span class="pts">${x.tasa}%</span></li>`).join('')}</ol><div class="alert info" style="margin:12px 0 0">${ico('bulb')}<span>Sugerencia: programar un torneo con escenarios de ${esc(m.tacticas[0] ? m.tacticas[0].nombre : '')}.</span></div></article>
+      ${m.emociones ? `<article class="card"><h3>${ico('heart')}Clima emocional (agregado)</h3>${m.emociones.map(e => `<div class="tac"><div class="tl"><span>${esc(e.valor)}</span><b>${e.pct}%</b></div><div class="bar"><span style="width:${e.pct}%;background:var(--ink-2)"></span></div></div>`).join('')}</article>` : ''}
+     </div>
+     <p class="help" style="margin-top:16px">${ico('eye-off')} ${esc(m.nota)}</p>
+     <div class="btn-row" style="margin-top:16px"><button class="btn secondary" onclick="exportarCSV()">${ico('download')}Exportar CSV</button><button class="btn secondary" onclick="window.print()">${ico('file')}Exportar PDF</button></div>`;
   } else if (t === 'escenarios' && S.adminEsc) {
     const g = S.adminEsc.generados;
-    body = `<div class="card"><h3>Generar con IA</h3><div class="row"><select class="full" id="genrol" aria-label="Rol">${Object.entries(ROLES).filter(([k]) => k !== 'otro').map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}<option value="todos">Todos</option></select>
-     <select class="full" id="gendif" aria-label="Dificultad"><option value="1">Fácil</option><option value="2" selected>Media</option><option value="3">Difícil</option></select></div>
-     <button class="btn" onclick="generarAdmin()" id="btngen">✨ Generar borrador</button><p class="small muted">Proveedor LLM: ${esc(S.llm ? S.llm.proveedor : '?')}. Los borradores no se usan en torneos hasta que los apruebes.</p></div>
-     ${g.map(x => `<div class="card"><span class="tag" style="background:${x.estado === 'aprobado' ? 'var(--okbg)' : x.estado === 'rechazado' ? 'var(--badbg)' : 'var(--warnbg)'}">${{ pendiente: 'Generado por IA · pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado', practica: 'Práctica personal' }[x.estado] || x.estado}</span><span class="tag">${esc(x.origen)}</span>
-      <h3>${esc(x.titulo)}</h3><p class="small">Rol: ${esc(ROLES[x.rol] || x.rol)} · ${esc(x.canal)} · dificultad ${x.dificultad} · ${esc(x.id)}</p>
-      <p class="small muted">${esc((x.mensaje ? x.mensaje.cuerpo : (x.guion || []).join(' ')).slice(0, 220))}…</p>
-      <details><summary class="small">Ver señales y debrief</summary><ul class="small">${x.senales.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p class="small">${esc(x.debrief)}</p></details>
-      ${x.estado !== 'aprobado' ? `<div class="row"><button class="btn" onclick="revisar('${x.id}','aprobado')">Aprobar</button><button class="btn ghost" onclick="editarEsc('${x.id}')">Editar</button>${x.estado !== 'rechazado' ? `<button class="btn ghost" onclick="revisar('${x.id}','rechazado')">Rechazar</button>` : ''}</div>` : ''}</div>`).join('')}
-     <p class="small muted">Además hay ${S.adminEsc.banco.length} escenarios del banco revisados por el equipo.</p>`;
+    const est = { pendiente: ['warn', 'Generado por IA · pendiente'], aprobado: ['ok', 'Aprobado'], rechazado: ['bad', 'Rechazado'], practica: ['ia', 'Práctica personal'] };
+    body = `<article class="card"><h3>${ico('sparkles')}Generar con IA</h3><div class="row"><div class="field"><label for="genrol">Rol</label><select class="full" id="genrol">${Object.entries(ROLES).filter(([k]) => k !== 'otro').map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}<option value="todos">Todos</option></select></div>
+     <div class="field"><label for="gendif">Dificultad</label><select class="full" id="gendif"><option value="1">Fácil</option><option value="2" selected>Media</option><option value="3">Difícil</option></select></div></div>
+     <button class="btn ia auto" onclick="generarAdmin()" id="btngen">${ico('sparkles')}Generar borrador</button><p class="help">Proveedor LLM: <b>${esc(S.llm ? S.llm.proveedor : '?')}</b>. Los borradores no se usan en torneos hasta que los apruebes.</p></article>
+     <h3 class="section-title">Borradores y escenarios generados (${g.length})</h3>
+     ${g.length ? g.map(x => { const [c, l] = est[x.estado] || ['', x.estado]; return `<article class="card esc-card"><div class="tags"><span class="pill ${c}">${l}</span><span class="tag">${esc(x.origen)}</span></div>
+      <h3>${esc(x.titulo)}</h3><p class="meta"><span>Rol: ${esc(ROLES[x.rol] || x.rol)}</span><span class="sep">·</span><span>${esc(CANAL_N[x.canal] || x.canal)}</span><span class="sep">·</span>${dif(x.dificultad)}<span class="sep">·</span><span class="mono">${esc(x.id)}</span></p>
+      <p class="small muted" style="margin-top:8px">${esc((x.mensaje ? x.mensaje.cuerpo : (x.guion || []).join(' ')).slice(0, 220))}…</p>
+      <details><summary>Ver señales y debrief</summary><ul class="small">${x.senales.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p class="small">${esc(x.debrief)}</p></details>
+      ${x.estado !== 'aprobado' ? `<div class="btn-row"><button class="btn primary sm" onclick="revisar('${x.id}','aprobado')">${ico('check')}Aprobar</button><button class="btn secondary sm" onclick="editarEsc('${x.id}')">${ico('edit')}Editar</button>${x.estado !== 'rechazado' ? `<button class="btn ghost sm" onclick="revisar('${x.id}','rechazado')">${ico('x')}Rechazar</button>` : ''}</div>` : ''}</article>`; }).join('') : `<div class="card">${vacio('sparkles', 'Sin borradores todavía', 'Genera uno con el formulario de arriba.')}</div>`}
+     <p class="help">Además hay ${S.adminEsc.banco.length} escenarios del banco revisados por el equipo.</p>`;
   } else if (t === 'torneos' && S.adminSalas) {
     const aprob = ESC;
-    body = `<div class="card"><h3>Nuevo torneo</h3>
-     <label class="small" for="tsala">Sala</label><select class="full" id="tsala">${S.adminSalas.map(s => `<option value="${s.codigo}">${esc(s.nombre)} (${s.codigo})</option>`).join('')}</select>
-     <p></p><label class="small" for="tn">Nombre</label><input id="tn" type="text" value="Copa Kallpa: semana del phishing">
-     <p></p><label class="small" for="tdur">Duración (minutos)</label><input id="tdur" type="text" inputmode="numeric" value="15">
-     <p class="small"><b>Escenarios aprobados</b></p>${aprob.map(e => `<label class="opt small"><input type="checkbox" name="tesc" value="${e.id}" ${['E12', 'E13', 'E15'].includes(e.id) ? 'checked' : ''}>${e.id} · ${esc(e.titulo)} <span class="muted">(${esc(ROLES[e.rol] || e.rol)})</span>${e.generado ? ' ✨' : ''}</label>`).join('')}
-     <button class="btn primary" onclick="crearTorneo()">Crear torneo</button>
-     <div id="qrbox"></div></div>`;
+    body = `<article class="card"><h3>${ico('trophy')}Nuevo torneo</h3>
+     <div class="grid-2 campos"><div class="field"><label for="tsala">Sala</label><select class="full" id="tsala">${S.adminSalas.map(s => `<option value="${s.codigo}">${esc(s.nombre)} (${s.codigo})</option>`).join('')}</select></div>
+     <div class="field"><label for="tdur">Duración (minutos)</label><input id="tdur" type="text" inputmode="numeric" value="15"></div></div>
+     <div class="field"><label for="tn">Nombre</label><input id="tn" type="text" value="Copa Kallpa: semana del phishing"></div>
+     <fieldset class="group"><legend>Escenarios aprobados</legend><div class="checklist-box">${aprob.map(e => `<label class="opt small"><input type="checkbox" name="tesc" value="${e.id}" ${['E12', 'E13', 'E15'].includes(e.id) ? 'checked' : ''}><span class="mono muted">${e.id}</span><span style="flex:1">${esc(e.titulo)} <span class="muted">(${esc(ROLES[e.rol] || e.rol)})</span></span>${e.generado ? `<span class="pill ia">${ico('sparkles')}IA</span>` : ''}</label>`).join('')}</div></fieldset>
+     <button class="btn primary auto" onclick="crearTorneo()">${ico('plus')}Crear torneo</button>
+     <div id="qrbox" aria-live="polite"></div></article>`;
   }
-  return shell('Panel administrador', tabs + body + `<button class="btn ghost small" onclick="API.LS.del('cyberdojo_token_admin');render()">Salir del modo administrador</button>`, { back: 'P05' });
+  return shell('Panel administrador', `<div class="page-head"><span class="eyebrow">Responsable de TI</span><h2>Panel de administración</h2><p>Métricas agregadas y anónimas, escenarios generados por IA y torneos.</p></div>` + tabs + body + `<div style="margin-top:24px"><button class="btn ghost sm auto" onclick="API.LS.del('cyberdojo_token_admin');render()">${ico('logout')}Salir del modo administrador</button></div>`, { back: 'P05', ancho: 'wide' });
 },
 P16() {
   const e = S.senseiEsc && buscarEsc(S.senseiEsc);
   const stt = VOZ.disponibleSTT();
   const sugs = ['¿Cómo reconozco un correo falso?', '¿Qué hago si me llaman del banco pidiendo un código?', 'Dame un consejo para mi rol', ...(e ? ['¿Por qué el último combate era así?'] : [])];
   return shell('Sensei', `
-   ${sensei(`Pregúntame lo que quieras sobre ataques, señales o tu progreso. ${stt ? 'Toca el micrófono y habla.' : 'Escribe tu pregunta (tu navegador no reconoce voz).'}${e ? `<br><span class="small muted">Contexto: “${esc(e.titulo)}”</span>` : ''}`, 'ok')}
-   <div class="chat" id="chat" aria-live="polite" style="margin:12px 0">${S.chat.map(m => `<div class="msg ${m.de}">${esc(m.t)}${m.origen ? `<small>${m.origen === 'reglas' ? 'respuesta sin IA' : 'IA: ' + esc(m.origen)}</small>` : ''}</div>`).join('')}
-   ${S.cargando.sensei ? '<div class="msg sensei"><span class="cargando"></span> Pensando…</div>' : ''}${S.parcial && S.screen === 'P16' ? `<div class="msg yo" style="opacity:.6">${esc(S.parcial)}…</div>` : ''}</div>
-   <button class="micgrande micvoz" id="micsensei" onclick="preguntarVoz()" aria-label="Micrófono: tócalo para preguntar al sensei o para detener" ${stt ? '' : 'disabled'}>🎙️</button>
-   ${stt ? `<p class="estadovoz claro" aria-live="polite">${VOZ.textoEstado()}</p>` : ''}
-   <form onsubmit="event.preventDefault();preguntar(this.q.value);this.q.value=''" style="display:flex;gap:6px"><input name="q" type="text" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta"><button class="btn" style="width:auto;margin:0" aria-label="Enviar">↵</button></form>
-   <div class="sugs" style="margin-top:10px">${sugs.map(q => `<button onclick="preguntar(this.textContent)">${esc(q)}</button>`).join('')}</div>`, { back: 'P05', nav: true });
+   ${sensei(`Pregúntame lo que quieras sobre ataques, señales o tu progreso. ${stt ? 'Toca el micrófono y habla.' : 'Escribe tu pregunta (tu navegador no reconoce voz).'}${e ? `<br><span class="pill" style="margin-top:8px">${ico('target')}Contexto: ${esc(e.titulo)}</span>` : ''}`, 'ok', 52)}
+   <div class="chat" id="chat" aria-live="polite">${S.chat.map(m => `<div class="msg ${m.de}">${esc(m.t)}${m.origen ? `<small>${m.origen === 'reglas' ? 'Respuesta sin IA' : ico('sparkles') + 'IA: ' + esc(m.origen)}</small>` : ''}</div>`).join('')}
+   ${S.cargando.sensei ? '<div class="msg sensei cargando-msg" role="status"><span class="cargando" aria-hidden="true"></span>Pensando…</div>' : ''}${S.parcial && S.screen === 'P16' ? `<div class="msg yo" style="opacity:.6">${esc(S.parcial)}…</div>` : ''}</div>
+   <p class="eyebrow">Sugerencias</p>
+   <div class="sugs">${sugs.map(q => `<button onclick="preguntar(this.textContent)">${esc(q)}</button>`).join('')}</div>`,
+  { back: 'P05', nav: true, footer: `<div class="composer"><div class="composer-in">
+   <form onsubmit="event.preventDefault();preguntar(this.q.value);this.q.value=''"><button type="button" class="micgrande micvoz" id="micsensei" onclick="preguntarVoz()" aria-label="Micrófono: tócalo para preguntar al sensei o para detener" ${stt ? '' : 'disabled'}>${ico('mic')}</button>
+   <input name="q" type="text" placeholder="Escribe tu pregunta" aria-label="Escribe tu pregunta" autocomplete="off"><button class="send" aria-label="Enviar">${ico('send')}</button></form>
+   ${stt ? `<p class="estadovoz claro" aria-live="polite">${VOZ.textoEstado()}</p>` : ''}</div></div>` });
 },
 };
 
 function humorSeg() { return `<div class="seg" role="group" aria-label="Tono del sensei">${['Serio', 'Algo de humor', 'Chistoso'].map((x, i) => `<button aria-pressed="${U.humor === i}" onclick="guardarPrefs({humor:${i}});render()">${x}</button>`).join('')}</div>`; }
 function prefs() {
+  const tg = (icono, texto, campo, on) => `<label class="toggle"><span class="t-ico" aria-hidden="true">${ico(icono)}</span><span class="grow">${texto}</span><input type="checkbox" role="switch" ${on ? 'checked' : ''} onchange="guardarPrefs({${campo}:this.checked})"><span class="switch" aria-hidden="true"></span></label>`;
   return `
-  <label class="opt"><input type="checkbox" ${U.voz ? 'checked' : ''} onchange="guardarPrefs({voz:this.checked})">Usar voz (llamadas y sensei)</label>
-  <label class="opt"><input type="checkbox" ${U.subs ? 'checked' : ''} onchange="guardarPrefs({subs:this.checked})">Subtítulos en llamadas</label>
-  <label class="opt"><input type="checkbox" ${U.sonidos !== false ? 'checked' : ''} onchange="guardarPrefs({sonidos:this.checked})">Sonidos y vibración</label>
-  <label class="opt"><input type="checkbox" ${U.useAlias ? 'checked' : ''} onchange="guardarPrefs({useAlias:this.checked})">Aparecer con alias en el tablero</label>
-  <input type="text" aria-label="Alias" placeholder="Alias (ej. Ninja_Contable)" value="${esc(U.alias)}" maxlength="24" onchange="guardarPrefs({alias:this.value})">
-  <p class="small"><b>Tamaño de letra</b></p><div class="seg" role="group" aria-label="Tamaño de letra">${[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']].map(([v, l]) => `<button aria-pressed="${U.fs === v}" onclick="guardarPrefs({fs:${v}});render()">${l}</button>`).join('')}</div>`;
+  <div class="toggles">
+  ${tg('mic', 'Usar voz (llamadas y sensei)', 'voz', U.voz)}
+  ${tg('captions', 'Subtítulos en llamadas', 'subs', U.subs)}
+  ${tg('bell', 'Sonidos y vibración', 'sonidos', U.sonidos !== false)}
+  ${tg('eye-off', 'Aparecer con alias en el tablero', 'useAlias', U.useAlias)}
+  </div>
+  <div class="field" style="margin-top:14px"><label for="alias">Alias</label><input id="alias" type="text" placeholder="Ej. Ninja_Contable" value="${esc(U.alias)}" maxlength="24" onchange="guardarPrefs({alias:this.value})"></div>
+  <div class="field" style="margin:0"><span class="label">Tamaño de letra</span><div class="seg" role="group" aria-label="Tamaño de letra">${[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']].map(([v, l]) => `<button aria-pressed="${U.fs === v}" onclick="guardarPrefs({fs:${v}});render()">${l}</button>`).join('')}</div></div>`;
 }
 function checkin() {
   modal('¿Cómo llegas hoy?', `<p class="small muted">Opcional. Solo lo usa el sensei para ajustar el ritmo y el tono. Tu administrador nunca lo ve de forma individual.</p>
-   <div class="emo">${[['😄', 'con ganas'], ['🙂', 'normal'], ['😴', 'cansado'], ['😣', 'estresado']].map(([e, l]) => `<button onclick="emocionAntes('${l}')">${e}<small>${l}</small></button>`).join('')}</div>`,
+   <div class="emo">${['con ganas', 'normal', 'cansado', 'estresado'].map(l => `<button onclick="emocionAntes('${l}')">${cara(l)}<span>${l}</span></button>`).join('')}</div>`,
   [{ t: 'Saltar', ghost: true, fn: () => API.LS.set('cyberdojo_checkin', hoy()) }]);
 }
 function callerName(e) { return { E03: 'Banco Andino - Seguridad', E07: 'Mesa de ayuda (?)', E10: 'Número desconocido', E15: 'Recursos Humanos (?)' }[e.id] || 'Número desconocido'; }
 function actionText(e) {
-  const m = { reportar_y_verificar: 'Reporta el mensaje con el botón 🚩 y confirma con la persona por un canal que ya conozcas (su anexo o celular de siempre).',
+  const m = { reportar_y_verificar: 'Reporta el mensaje con el botón Reportar y confirma con la persona por un canal que ya conozcas (su anexo o celular de siempre).',
     verificar_por_otro_canal: 'Llama al proveedor al número que ya tenías registrado antes de cambiar cualquier dato bancario.',
     colgar_y_llamar_oficial: 'Cuelga y llama tú al número oficial que está en la tarjeta o en la web.',
-    reportar: 'Repórtalo con 🚩 sin abrir enlaces ni adjuntos.', reportar_y_no_fusionar: 'No apruebes el cambio; revisa el nombre exacto del paquete y repórtalo.',
+    reportar: 'Repórtalo con el botón Reportar sin abrir enlaces ni adjuntos.', reportar_y_no_fusionar: 'No apruebes el cambio; revisa el nombre exacto del paquete y repórtalo.',
     reportar_e_ir_directo_al_sitio: 'Repórtalo y entra al sitio escribiendo la dirección tú mismo.', negar_y_reportar: 'No compartas el código, termina la llamada y repórtala a seguridad.',
     verificar_con_jefatura: 'Pídele que solicite acceso por el canal formal y confirma con la jefatura.', registrar_y_confirmar: 'Pide identificación, registra la visita y confirma con el contacto interno.',
     negar_y_derivar: 'No des datos de otras personas; deriva a RR.HH. y devuelve la llamada al anexo oficial.', entregar_a_ti_sin_conectar: 'No lo conectes; entrégalo a TI.',
@@ -504,8 +619,8 @@ window.emocionPost = valor => {
   API.emocion('despues', valor);
   const box = $('#emopost');
   if (valor === 'confundido' || valor === 'frustrado') {
-    box.outerHTML = `<div class="card">${sensei('Gracias por decírmelo. El siguiente combate será un poco más sencillo. ¿Quieres que te lo explique con calma?', 'ok')}<button class="btn" onclick="S.senseiEsc='${S.esc.id}';go('P16')">🧘 Sí, explícame</button></div>`;
-  } else box.innerHTML = '<p class="small">Gracias, lo tomo en cuenta para el siguiente combate.</p>';
+    box.outerHTML = `<div>${sensei('Gracias por decírmelo. El siguiente combate será un poco más sencillo. ¿Quieres que te lo explique con calma?', 'ok')}<button class="btn secondary auto" style="margin-top:12px" onclick="S.senseiEsc='${S.esc.id}';go('P16')">${ico('sensei')}Sí, explícame</button></div>`;
+  } else box.outerHTML = `<div class="alert ok" role="status" style="margin:0">${ico('check-circle')}<span>Gracias, lo tomo en cuenta para el siguiente combate.</span></div>`;
 };
 
 window.start = id => {
@@ -553,7 +668,7 @@ function celebrar(r) {
   if (r.subio) {
     setTimeout(() => {
       EMO.subida(); EMO.confeti($('#phone'));
-      modal('¡Nuevo cinturón!', `<div style="text-align:center;font-size:3em" aria-hidden="true">🥋</div><p style="text-align:center">${beltTag(belt())}</p><p class="small muted" style="text-align:center">Tu sala lo verá en el tablero de cinturones.</p>`, [{ t: 'Seguir entrenando', primary: true }]);
+      modal('¡Nuevo cinturón!', `<div style="text-align:center;margin:6px 0 10px" class="stamp">${cinturonSVG(BELTS[belt()].c, 'xl')}</div><p style="text-align:center;font-size:1.125rem;font-weight:650">Cinturón ${BELTS[belt()].n}</p><p class="small muted" style="text-align:center">Tu sala lo verá en el tablero de cinturones.</p>`, [{ t: 'Seguir entrenando', primary: true }]);
       hablar(`¡Felicitaciones! Ahora eres cinturón ${BELTS[belt()].n}.`);
     }, 700);
   }
@@ -610,7 +725,7 @@ function msgVoz(codigo) {
 window.talk = auto => {
   if (VOZ.escuchando()) { VOZ.detener(); render(); return; }
   S.usoVoz = true;
-  VOZ.escuchar({ onParcial: p => { S.parcial = p; const y = $('#you'); if (y) y.innerHTML = `<span class="parcial">🎙️ ${esc(p)}</span>`; } })
+  VOZ.escuchar({ onParcial: p => { S.parcial = p; const y = $('#you'); if (y) y.innerHTML = `<span class="parcial">${ico('mic')} ${esc(p)}</span>`; } })
     .then(txt => { S.parcial = ''; const cmd = VOZ.interpretar(txt); if (cmd.tipo === 'accion' && cmd.accion === 'colgar') return endCall('colgar'); if (cmd.tipo === 'accion' && cmd.accion === 'repetir') return repetirLinea(); reply(txt); })
     .catch(err => { S.parcial = ''; if (S.screen === 'P08') render(); if (!auto && err.message !== 'aborted') toast(msgVoz(err.message), 'warn'); });
   render();
@@ -738,7 +853,7 @@ window.sincronizarAhora = async silencioso => {
   else if (!silencioso) toast(API.pendientes() ? 'Aún sin conexión: lo intento de nuevo al reconectar' : 'Todo está al día', API.pendientes() ? 'warn' : 'ok');
   if (!silencioso) render();
 };
-window.comandosVoz = () => modal('Comandos de voz', `<p class="small">Toca 🎙️ (o la tecla <b>V</b>) y di:</p>
+window.comandosVoz = () => modal('Comandos de voz', `<p class="small">Toca el botón del micrófono (o la tecla <kbd>V</kbd>) y di:</p>
   <ul class="small"><li><b>Navegar:</b> "dojo", "progreso", "salas", "torneo", "tablero", "ajustes", "sensei"</li>
   <li><b>En combate:</b> "reportar", "verificar", "es legítimo", "pista", "siguiente"</li>
   <li><b>En llamadas:</b> "contestar", "colgar", "repetir"</li>
@@ -771,10 +886,11 @@ function escucharGlobal() {
   const fab = $('#fab'), oido = $('#oido');
   if (VOZ.escuchando()) { VOZ.detener(); fab.classList.remove('on'); oido.hidden = true; return; }
   if (!VOZ.disponibleSTT()) return modal('Voz no disponible', '<p>Tu navegador no tiene reconocimiento de voz. Usa Chrome o Edge (en celular necesita HTTPS). Todo se puede hacer también con botones y texto.</p>');
-  fab.classList.add('on'); oido.hidden = false; oido.textContent = '🎙️ Te escucho… di un comando o una pregunta';
-  VOZ.escuchar({ onParcial: p => { oido.textContent = '🎙️ ' + p; } })
-    .then(t => { oido.textContent = '✔ ' + t; setTimeout(() => { oido.hidden = true; }, 1500); ejecutarComando(VOZ.interpretar(t)); })
-    .catch(() => { oido.textContent = 'No te escuché. Toca 🎙️ e inténtalo otra vez.'; setTimeout(() => { oido.hidden = true; }, 2000); })
+  const oir = (icono, t) => { oido.innerHTML = ico(icono) + `<span>${esc(t)}</span>`; };
+  fab.classList.add('on'); oido.hidden = false; oir('mic', 'Te escucho… di un comando o una pregunta');
+  VOZ.escuchar({ onParcial: p => oir('mic', p) })
+    .then(t => { oir('check', t); setTimeout(() => { oido.hidden = true; }, 1500); ejecutarComando(VOZ.interpretar(t)); })
+    .catch(() => { oir('alert', 'No te escuché. Toca el micrófono e inténtalo otra vez.'); setTimeout(() => { oido.hidden = true; }, 2000); })
     .finally(() => fab.classList.remove('on'));
 }
 
@@ -789,8 +905,7 @@ function render() {
   const fab = $('#fab');
   fab.hidden = S.screen === 'P08' || S.screen === 'P16';
   fab.classList.toggle('sinnav', SIN_NAV.includes(S.screen));
-  fab.classList.toggle('confooter', S.screen === 'P07');
-  $('#oido').classList.toggle('sinnav', SIN_NAV.includes(S.screen));
+  fab.classList.toggle('confooter', S.screen === 'P07');  $('#oido').classList.toggle('sinnav', SIN_NAV.includes(S.screen));
   pintarModal();
 }
 

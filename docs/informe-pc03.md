@@ -176,7 +176,7 @@ La arquitectura implementada y los cambios respecto a la PC02 (por qué usamos S
 | Esau Flores Villar | Backend (API, JWT, persistencia, salas y torneos con SSE, métricas del administrador), capa LLM (gateway, adaptadores, guardrails), pruebas automáticas, arquitectura C4 y matriz de trazabilidad. |
 | Junior Ortega Turpo | PWA (pantallas, conexión con el API, modo sin conexión), interfaz de voz (llamadas, comandos globales, sensei por voz), diseño emocional y accesibilidad, datos simulados, capturas, guía de instalación y guion del video. |
 
-El detalle de cada aporte está en `docs/aportes/mi-aporte-<nombre>.doc`.
+El detalle de cada aporte está en `docs/aportes/pc03/mi-aporte-<nombre>.doc`.
 
 ## 10. Ejecución y video
 

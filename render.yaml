@@ -1,0 +1,36 @@
+# Despliegue en Render (Blueprint). Guía paso a paso: docs/despliegue.md
+# Render crea el servicio con esta configuración, da HTTPS automático y
+# vuelve a desplegar con cada cambio en la rama main.
+services:
+  - type: web
+    name: cyberdojo
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Render está detrás de un proxy: el límite de solicitudes usa la IP real del cliente.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DEMO
+        value: "1"
+      - key: ORG_CODE
+        value: KALLPA
+      # Secreto de los JWT generado por Render (no se guarda en el repositorio).
+      - key: JWT_SECRET
+        generateValue: true
+      - key: LLM_PROVIDER
+        value: groq
+      - key: LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_TIMEOUT_MS
+        value: "20000"
+      # La clave se escribe a mano en el panel de Render; nunca en el repositorio.
+      - key: GROQ_API_KEY
+        sync: false

@@ -2,9 +2,9 @@
 
 Entrenamiento en ciberseguridad con ataques simulados por voz y chat, adaptado al rol de cada empleado.
 
-Proyecto del curso CC451 Interacción Humano Computador (UNI, 2026-2), tema 25, grupo 15. **Versión 0.3 (PC03): prototipo funcional.**
+Proyecto del curso CC451 Interacción Humano Computador (UNI, 2026-2), tema 25, grupo 15. **Versión 0.4 (PC04): prototipo funcional completo con interfaz rediseñada.**
 
-![Capturas de CyberDojo v0.3](docs/img/pc03-flujo-individual.png)
+![Dojo de CyberDojo v0.4 en escritorio](docs/img/pc04/escritorio-P05.png)
 
 ## Qué es
 
@@ -27,11 +27,13 @@ Abre **http://localhost:8080/app/** e ingresa con `rosa.quispe@kallpa.test` (có
 
 Sin configurar nada funciona con el banco de escenarios. Para usar un LLM copia `.env.example` a `.env` y elige `LLM_PROVIDER` (anthropic, openai, gemini u ollama). Guía completa, celular, HTTPS y solución de problemas: **[docs/instalacion.md](docs/instalacion.md)**.
 
+Para publicarla en producción con HTTPS, el repositorio incluye un Blueprint de Render ([`render.yaml`](render.yaml)). Pasos, variables y verificación: **[docs/despliegue.md](docs/despliegue.md)**.
+
 ## Cómo cumple el marco común del proyecto
 
-| Requisito | En CyberDojo v0.3 |
+| Requisito | En CyberDojo v0.4 |
 | --- | --- |
-| Interfaz de voz | Llamadas de vishing multiturno (TTS + STT con transcripción en vivo y micrófono automático), sensei conversacional por voz (P16), comandos de voz en todas las pantallas (botón 🎙️ o tecla V). Siempre con subtítulos y respuesta por botones o texto. |
+| Interfaz de voz | Llamadas de vishing multiturno (TTS + STT con transcripción en vivo y micrófono automático), sensei conversacional por voz (P16), comandos de voz en todas las pantallas (botón de micrófono o tecla V). Siempre con subtítulos y respuesta por botones o texto. |
 | LLM | Gateway en `src/llm/` con 5 adaptadores intercambiables por `.env` (Anthropic, OpenAI y compatibles, Gemini, Ollama local, mock). Genera combates por rol y táctica débil, evalúa respuestas habladas y responde como sensei. Guardrails, validación, timeout y fallback al banco. |
 | Plataforma | PWA instalable (manifest, íconos, service worker) en laptop y celular; entrena sin conexión y sincroniza al volver. |
 | Personalización continua | Perfil persistente en el servidor: acierto por táctica, nivel adaptativo, ritmo, preferencias, emociones antes y después del combate, logros. |
@@ -39,20 +41,22 @@ Sin configurar nada funciona con el banco de escenarios. Para usar un LLM copia 
 | Diseño emocional (Norman) | Visceral: estética de dojo, gong, timbre, confeti. Conductual: feedback inmediato, sonidos y vibración, confirmaciones. Reflexivo: cinturones, logros, diario del guardián, tono sin culpa que se adapta a la emoción declarada. |
 | Entrega | README, [arquitectura C4](docs/arquitectura-c4.md) (3 niveles), [guía de instalación](docs/instalacion.md), datos simulados en `data/` (18 usuarios, 165 combates, 15 escenarios). |
 | Licencia | [`LICENSE`](LICENSE) MIT. |
+| Interfaz (UI/UX) | Sistema de diseño propio con íconos SVG, layout responsive (barra inferior en celular, barra lateral en escritorio) y estados de hover, foco, carga, error y éxito. Ver el [informe PC04](docs/informe-pc04.md). |
 
 ## Estado
 
-| Parte | PC02 | PC03 (actual) |
-| --- | --- | --- |
-| Análisis (stakeholders, PACT, RF/RNF, HU, matriz, usabilidad) | Listo | Actualizado: RF23 y HU25 (sensei por voz), matriz con evidencia |
-| PWA | Prototipo de fidelidad media, 15 pantallas locales | **16 pantallas funcionales conectadas al API** |
-| Capa LLM | Esqueleto | **Conectada**: generación, evaluación y sensei, con pruebas |
-| Backend y persistencia | Pendiente | **API Node.js, JWT, almacén JSON** |
-| Torneos en tiempo real | Simulados | **SSE entre dispositivos** |
-| Pruebas | — | **26 pruebas automáticas · 0 violaciones WCAG en axe** |
-| Pruebas con usuarios, PostgreSQL, despliegue HTTPS | Pendiente | Entrega final |
+| Parte | PC02 | PC03 | PC04 (actual) |
+| --- | --- | --- | --- |
+| Análisis (stakeholders, PACT, RF/RNF, HU, matriz, usabilidad) | Listo | RF23 y HU25, matriz con evidencia | Sin cambios |
+| PWA | 15 pantallas locales | 16 pantallas conectadas al API | **Interfaz rediseñada y responsive (celular, tablet, escritorio)** |
+| Capa LLM | Esqueleto | Generación, evaluación y sensei | Sin cambios |
+| Backend y persistencia | Pendiente | API Node.js, JWT, almacén JSON | Sin cambios |
+| Torneos en tiempo real | Simulados | SSE entre dispositivos | Sin cambios |
+| Pruebas | — | 26 automáticas · 0 violaciones WCAG en axe | **26 automáticas + 32 verificaciones de UI por clic en móvil y escritorio** |
+| Despliegue en producción con HTTPS | Pendiente | Pendiente | **Render desde `main` ([guía](docs/despliegue.md))** |
+| Pruebas con usuarios, PostgreSQL | Pendiente | Pendiente | Entrega final |
 
-Detalle del avance con evidencia por módulo: **[docs/informe-pc03.md](docs/informe-pc03.md)**.
+Detalle del avance: **[docs/informe-pc04.md](docs/informe-pc04.md)** (rediseño y verificación) y [docs/informe-pc03.md](docs/informe-pc03.md) (evidencia por módulo).
 
 ## Privacidad y contenido seguro
 
@@ -80,7 +84,9 @@ Detalle del avance con evidencia por módulo: **[docs/informe-pc03.md](docs/info
 
 | | |
 | --- | --- |
+| [Informe PC04](docs/informe-pc04.md) | [Capturas v0.4](docs/img/pc04/) |
 | [Informe PC03](docs/informe-pc03.md) | [Guía de instalación](docs/instalacion.md) |
+| [Despliegue en producción](docs/despliegue.md) | [Aportes personales](docs/aportes/) |
 | [Arquitectura C4](docs/arquitectura-c4.md) | [Matriz de trazabilidad](docs/05-matriz-trazabilidad.md) |
 | [Requerimientos](docs/03-requerimientos.md) | [Historias de usuario](docs/04-historias-usuario.md) |
 | [Flujo de pantallas](docs/10-flujo-pantallas.md) | [Simulación del flujo](docs/11-simulacion-flujo.md) |
@@ -93,8 +99,9 @@ Detalle del avance con evidencia por módulo: **[docs/informe-pc03.md](docs/info
 ```
 app/            PWA (sin compilación)
   index.html    estructura y carga de scripts
-  css/          estilos (incluye impresión y movimiento reducido)
+  css/          sistema de diseño: tokens, layout responsive, componentes, impresión y movimiento reducido
   js/app.js     pantallas P01–P16 y acciones
+  js/ui.js      íconos SVG, caras del check-in, cinturón y logo
   js/voz.js     TTS, STT y comandos de voz
   js/emocion.js sonidos, vibración y confeti
   js/api.js     cliente del API y cola sin conexión
