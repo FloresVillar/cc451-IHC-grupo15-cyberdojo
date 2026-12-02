@@ -60,17 +60,29 @@
     return escenarios.filter(e => e.rol === p.rol || e.rol === 'todos' || p.rol === 'otro' || p.rol === 'admin');
   }
 
-  /** Elige el siguiente combate: primero tácticas débiles, luego la dificultad actual (HU03, HU10). */
+  /** Elige el siguiente combate con variedad: pendientes primero, tácticas débiles como prioridad y azar para no repetir (HU03, HU10). */
   function sugerir(p, escenarios) {
     const delRol = escenariosDelRol(p, escenarios);
-    const hechos = new Set((p.hist || []).map(h => h.id));
-    const pendientes = delRol.filter(e => !hechos.has(e.id));
-    const lista = pendientes.length ? pendientes : delRol;
+    if (!delRol.length) return null;
+    const hist = p.hist || [];
+    const hechos = new Set(hist.map(h => h.id));
+    const recientes = new Set(hist.slice(0, 3).map(h => h.id));
     const debiles = tacticasDebiles(p);
     const tono = tonoSensei(p);
     const nivel = tono.suave ? Math.max(1, p.nivel - 1) : p.nivel;
-    return lista.find(e => e.tacticas.some(t => debiles.includes(t)) && e.dificultad <= nivel + 1)
-        || lista.find(e => e.dificultad === nivel) || lista[0];
+    const pendientes = delRol.filter(e => !hechos.has(e.id));
+    let pool = pendientes;
+    if (pool.length) {
+      const conDebil = pool.filter(e => e.tacticas.some(t => debiles.includes(t)) && e.dificultad <= nivel + 1);
+      const conNivel = pool.filter(e => e.dificultad === nivel);
+      if (conDebil.length) pool = conDebil;
+      else if (conNivel.length) pool = conNivel;
+    } else {
+      // Ya se hicieron todos: se rota evitando los 3 últimos para que no se repita el mismo.
+      pool = delRol.filter(e => !recientes.has(e.id));
+      if (!pool.length) pool = delRol;
+    }
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   /** Puntos de un combate de mensaje (correo, chat, SMS, presencial). */

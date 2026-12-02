@@ -225,20 +225,19 @@ P05() {
   return shell('Dojo', `
    <section class="saludo">${sensei(saludo, 'ok', 56)}</section>
    ${pend ? `<div class="alert warn" role="status">${ico('clock')}<span>${pend} combate(s) guardados sin conexión. Se enviarán al reconectar.</span></div>` : ''}
-   <div class="grid-2">
-    <article class="card featured">
-     <div class="card-head"><span class="eyebrow brand" style="margin:0">Combate sugerido</span>${e.generado ? `<span class="pill ia">${ico('sparkles')}IA</span>` : ''}</div>
-     <div class="combat-sum">${chbox(e.canal, 'lg')}<div><h3>${esc(e.titulo)}</h3>
-      <p class="meta"><span>${CANAL_N[e.canal] || e.canal}</span><span class="sep">·</span>${dif(e.dificultad)}<span class="sep">·</span><span>${e.tacticas.map(t => TAC[t]).join(', ')}</span></p></div></div>
-     <button class="btn primary lg" onclick="start('${e.id}')">${ico('target')}Empezar combate</button>
-    </article>
-    <article class="card">
-     <div class="card-head"><span class="eyebrow" style="margin:0">Tu cinturón</span><span class="small muted">Nivel ${U.nivel}</span></div>
-     <div class="belt-big">${cinturonSVG(BELTS[b].c)}<div><b>Cinturón ${BELTS[b].n}</b><span class="muted small">${U.puntos} puntos</span></div></div>
+   <article class="card featured">
+    <div class="card-head"><span class="eyebrow brand" style="margin:0">Combate sugerido</span>${e.generado ? `<span class="pill ia">${ico('sparkles')}IA</span>` : ''}</div>
+    <div class="combat-sum">${chbox(e.canal, 'lg')}<div><h3>${esc(e.titulo)}</h3>
+     <p class="meta"><span>${CANAL_N[e.canal] || e.canal}</span><span class="sep">·</span>${dif(e.dificultad)}<span class="sep">·</span><span>${e.tacticas.map(t => TAC[t]).join(', ')}</span></p></div></div>
+    <button class="btn primary lg" onclick="start('${e.id}')">${ico('target')}Empezar combate</button>
+   </article>
+   <div class="belt-strip">
+    <div class="bs-belt">${cinturonSVG(BELTS[b].c)}<div><b>Cinturón ${BELTS[b].n}</b><span class="muted small">${U.puntos} puntos</span></div></div>
+    <div class="bs-progress">
      <div class="bar lg" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avance al siguiente cinturón"><span style="width:${pct}%"></span></div>
      <p class="help">${nx ? `${nx.min - U.puntos} pts para cinturón ${nx.n}` : 'Llegaste al cinturón negro'}</p>
-     <button class="btn link sm" style="margin-top:8px" onclick="go('P10')">Ver mi progreso ${ico('chevron-right')}</button>
-    </article>
+    </div>
+    <button class="btn link sm" onclick="go('P10')">Ver mi progreso ${ico('chevron-right')}</button>
    </div>
    <h3 class="section-title">Más formas de entrenar</h3>
    <div class="tiles">
@@ -503,7 +502,7 @@ function prefs() {
   ${tg('bell', 'Sonidos y vibración', 'sonidos', U.sonidos !== false)}
   ${tg('eye-off', 'Aparecer con alias en el tablero', 'useAlias', U.useAlias)}
   </div>
-  <div class="field" style="margin-top:14px"><label for="alias">Alias</label><input id="alias" type="text" placeholder="Ej. Ninja_Contable" value="${esc(U.alias)}" maxlength="24" onchange="guardarPrefs({alias:this.value})"></div>
+  <div class="field" style="margin-top:14px"><label for="alias">Alias</label><input id="alias" type="text" placeholder="Ej. Guardián" value="${esc(U.alias)}" maxlength="24" onchange="guardarPrefs({alias:this.value})"></div>
   <div class="field" style="margin:0"><span class="label">Tamaño de letra</span><div class="seg" role="group" aria-label="Tamaño de letra">${[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']].map(([v, l]) => `<button aria-pressed="${U.fs === v}" onclick="guardarPrefs({fs:${v}});render()">${l}</button>`).join('')}</div></div>`;
 }
 function checkin() {

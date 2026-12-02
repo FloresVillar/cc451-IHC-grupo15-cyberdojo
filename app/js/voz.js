@@ -37,14 +37,16 @@
     hablar(texto, { rate = 1, pitch = 1, activo = true } = {}) {
       return new Promise(res => {
         if (!activo || !VOZ.disponibleTTS() || !texto) return setTimeout(res, 250);
-        speechSynthesis.cancel();
+        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+        speechSynthesis.resume();
         ultimoTexto = texto;
         const u = new SpeechSynthesisUtterance(String(texto).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''));
-        u.lang = 'es-PE'; u.rate = rate; u.pitch = pitch;
-        const v = vozEspanol('es-ES'); if (v) u.voice = v;
+        u.lang = 'es-PE'; u.rate = rate; u.pitch = pitch; u.volume = 1;
+        const v = vozEspanol('es-ES'); if (v) { u.voice = v; u.lang = v.lang; }
         let fin = false; const listo = () => { if (!fin) { fin = true; if (estado === 'hablando') ponerEstado('inactivo'); res(); } };
         u.onstart = () => { if (!actual) ponerEstado('hablando'); };
-        u.onend = listo; u.onerror = listo;
+        u.onend = listo;
+        u.onerror = e => { console.warn('[voz] TTS falló:', e && e.error); listo(); };
         setTimeout(listo, 600 + texto.length * 90); // algunos navegadores no disparan onend
         speechSynthesis.speak(u);
       });

@@ -42,7 +42,7 @@ Abre `http://localhost:8080/app/` en Chrome. Para detener el servidor usa `Ctrl 
 
 | Correo | Rol | Para qué sirve |
 |---|---|---|
-| `rosa.quispe@kallpa.test` | Contadora, equipo Finanzas, usa alias `Ninja_Contable` | Flujo principal. |
+| `rosa.quispe@kallpa.test` | Contadora, equipo Finanzas | Flujo principal. |
 | `diego.ramirez@kallpa.test` | Desarrollador, equipo TI | Segundo dispositivo para probar el modo multiusuario. |
 | `milagros.torres@kallpa.test` | Recepción, equipo Operaciones | Escenarios presenciales. |
 | `javier.huaman@kallpa.test` | Administrador | Panel P15 (botón "Soy administrador"). |

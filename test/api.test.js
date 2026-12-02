@@ -68,7 +68,7 @@ test('sala: unirse y recibir el marcador del torneo en vivo por SSE', async () =
   const todo = eventos.join('');
   assert.match(todo, /event: sala/);
   assert.match(todo, /event: marcador/);
-  assert.match(todo, /Ninja_Contable/); // el alias reemplaza al nombre
+  assert.match(todo, /Rosa/); // sin alias de demo, aparece el nombre real
 });
 
 test('torneo con escenario no aprobado es rechazado (RF18)', async () => {

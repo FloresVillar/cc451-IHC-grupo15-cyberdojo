@@ -14,7 +14,7 @@ const rnd = mulberry32(2026);
 const pick = a => a[Math.floor(rnd() * a.length)];
 
 const ORIGINALES = [
-  { id: 'u01', nombre: 'Rosa Quispe', email: 'rosa.quispe@kallpa.test', rol: 'contador', equipo: 'Finanzas', alias: 'Ninja_Contable', useAlias: true, humor: 1, voz: true, subs: true, fs: 1.15 },
+  { id: 'u01', nombre: 'Rosa Quispe', email: 'rosa.quispe@kallpa.test', rol: 'contador', equipo: 'Finanzas', alias: '', useAlias: false, humor: 1, voz: true, subs: true, fs: 1 },
   { id: 'u02', nombre: 'Diego Ramírez', email: 'diego.ramirez@kallpa.test', rol: 'desarrollador', equipo: 'TI', humor: 2, voz: true, subs: false, fs: 1 },
   { id: 'u03', nombre: 'Milagros Torres', email: 'milagros.torres@kallpa.test', rol: 'recepcion', equipo: 'Operaciones', humor: 1, voz: false, subs: true, fs: 1 },
 ];
@@ -66,7 +66,6 @@ Object.assign(usuarios[2], { nivel: 2, puntos: 760, stats: { acceso_fisico: { ok
 NUEVOS.forEach(([nombre, rol], i) => {
   const u = { id: 'u' + String(i + 5).padStart(2, '0'), nombre, email: correo(nombre), rol, equipo: EQUIPO[rol], alias: '', useAlias: false,
     humor: Math.floor(rnd() * 3), voz: rnd() < 0.7, subs: rnd() < 0.6, fs: 1 };
-  if (i === 5) { u.alias = 'KevinSec'; u.useAlias = true; }
   const { perfil, emociones } = simular(u, true);
   usuarios.push({ ...u, nivel: perfil.nivel, puntos: perfil.puntos, stats: perfil.stats, emociones });
 });
