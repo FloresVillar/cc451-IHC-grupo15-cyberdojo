@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { firmar, verificar } from './auth.js';
 import { BANCO, TACTICAS } from '../llm/gateway.js';
 import { validarEscenario, sanitizar } from '../llm/guardrails.js';
+import { validarTarea, validarFinal, resumenEvaluacion, csvEvaluacion } from './evaluacion.js';
 import '../../app/js/reglas.js';
 const R = globalThis.REGLAS;
 
@@ -165,6 +166,19 @@ export function crearApp({ env = process.env, store, gateway, hub }) {
     store.guardar();
     return { ok: true, tono: R.tonoSensei(u) };
   });
+
+  /* ---- evaluación de usabilidad (modo evaluación): tiempos, errores, ASQ por tarea y SUS al final ---- */
+  const evaluaciones = () => (db.evaluaciones ||= []); // colección nueva dentro de la versión 3: no hace falta migrar db.json
+  function guardarEvaluacion(datos, clave) {
+    if (datos.error) throw new HttpError(400, datos.error);
+    const lista = evaluaciones();
+    if (lista.some(x => x.tipo === datos.tipo && x.participante === datos.participante && (x.tarea || '') === clave)) return { ok: true, duplicado: true }; // reintentos sin duplicar
+    lista.push({ ...datos, fecha: new Date().toISOString() });
+    store.guardar();
+    return { ok: true };
+  }
+  ruta('POST', '/api/evaluacion/tarea', (_r, _u, _p, b) => { const d = validarTarea(b); return guardarEvaluacion(d, d.tarea || ''); });
+  ruta('POST', '/api/evaluacion/final', (_r, _u, _p, b) => guardarEvaluacion(validarFinal(b), ''));
 
   ruta('POST', '/api/combates', (_r, u, _p, b) => ({ ...registrarCombate(u, b), perfil: perfilPublico(u) }));
 
@@ -324,6 +338,15 @@ export function crearApp({ env = process.env, store, gateway, hub }) {
       [], ['semana', 'combates', 'tasa_deteccion'], ...m.semanas.map(s => [s.semana, s.combates, s.tasa_deteccion ?? ''])];
     res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="cyberdojo_metricas.csv"' });
     res.end('﻿' + filas.map(f => f.join(',')).join('\n') + '\n');
+    return undefined;
+  }, { stream: true });
+
+  ruta('GET', '/api/admin/evaluacion', (_r, u) => { soloAdmin(u); return resumenEvaluacion(evaluaciones()); });
+
+  ruta('GET', '/api/admin/evaluacion.csv', (_r, u, _p, _b, _url, res) => {
+    soloAdmin(u);
+    res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="cyberdojo_evaluacion.csv"' });
+    res.end('﻿' + csvEvaluacion(evaluaciones()));
     return undefined;
   }, { stream: true });
 
