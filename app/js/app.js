@@ -1,6 +1,7 @@
 // CyberDojo · PWA (v0.4). Pantallas P01–P16, estado de la sesión y acciones.
-// Depende de: escenarios.js (banco local), reglas.js, voz.js, emocion.js, api.js y ui.js (íconos y componentes visuales).
-/* global REGLAS, VOZ, EMO, API, ico, cara, cinturonSVG, logo */
+// Depende de: escenarios.js (banco local), reglas.js, voz.js, emocion.js, api.js, ui.js (íconos y componentes visuales)
+// y evaluacion.js (modo evaluación, solo con ?eval).
+/* global REGLAS, VOZ, EMO, API, EVAL, ico, cara, cinturonSVG, logo */
 'use strict';
 const RG = window.REGLAS;
 const BELTS = RG.CINTURONES, TAC = RG.TACTICAS;
@@ -11,7 +12,7 @@ const ROL_ICO = { contador: 'calc', desarrollador: 'code', recepcion: 'user-chec
 const SCREENS = [['P01', 'Bienvenida'], ['P02', 'Ingreso'], ['P03', 'Rol y preferencias'], ['P04', 'Calibración'], ['P05', 'Dojo'],
   ['P06', 'Camino de combates'], ['P07', 'Combate'], ['P08', 'Llamada de vishing'], ['P09', 'Debrief'], ['P10', 'Mi progreso'],
   ['P11', 'Salas'], ['P12', 'Torneo'], ['P13', 'Tablero de cinturones'], ['P14', 'Ajustes'], ['P15', 'Panel administrador'], ['P16', 'Sensei por voz']];
-const SIN_NAV = ['P01', 'P02', 'P03', 'P04', 'P07', 'P08', 'P09', 'P12', 'P15'];
+const SIN_NAV = ['P01', 'P02', 'P03', 'P04', 'P07', 'P08', 'P09', 'P12', 'P15', 'PEV'];
 
 let ESC = window.ESCENARIOS.escenarios.slice();
 const EXTRA = {}; // escenarios generados por IA para práctica personal
@@ -435,7 +436,7 @@ P15() {
      <p id="erradm" class="field-error" role="alert"></p><button class="btn primary lg">${ico('shield')}Entrar</button></form></div>`, { back: 'P05', ancho: 'narrow' });
   }
   const t = S.adminTab;
-  const tabs = `<div class="tabs" role="tablist" aria-label="Secciones del panel">${[['metricas', 'Métricas', 'chart'], ['escenarios', 'Escenarios', 'layers'], ['torneos', 'Torneos', 'trophy']].map(([k, v, i]) => `<button role="tab" aria-selected="${t === k}" onclick="adminTab('${k}')">${ico(i)}${v}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs" role="tablist" aria-label="Secciones del panel">${[['metricas', 'Métricas', 'chart'], ['escenarios', 'Escenarios', 'layers'], ['torneos', 'Torneos', 'trophy'], ['evaluacion', 'Evaluación', 'check']].map(([k, v, i]) => `<button role="tab" aria-selected="${t === k}" onclick="adminTab('${k}')">${ico(i)}${v}</button>`).join('')}</div>`;
   let body = cargandoFila();
   if (t === 'metricas' && S.metricas) {
     const m = S.metricas; const max = Math.max(...m.semanas.map(s => s.tasa_deteccion || 0), 1);
@@ -463,6 +464,8 @@ P15() {
       <details><summary>Ver señales y debrief</summary><ul class="small">${x.senales.map(s => `<li>${esc(s)}</li>`).join('')}</ul><p class="small">${esc(x.debrief)}</p></details>
       ${x.estado !== 'aprobado' ? `<div class="btn-row"><button class="btn primary sm" onclick="revisar('${x.id}','aprobado')">${ico('check')}Aprobar</button><button class="btn secondary sm" onclick="editarEsc('${x.id}')">${ico('edit')}Editar</button>${x.estado !== 'rechazado' ? `<button class="btn ghost sm" onclick="revisar('${x.id}','rechazado')">${ico('x')}Rechazar</button>` : ''}</div>` : ''}</article>`; }).join('') : `<div class="card">${vacio('sparkles', 'Sin borradores todavía', 'Genera uno con el formulario de arriba.')}</div>`}
      <p class="help">Además hay ${S.adminEsc.banco.length} escenarios del banco revisados por el equipo.</p>`;
+  } else if (t === 'evaluacion' && S.evaluacion) {
+    body = EVAL.vistaAdmin(S.evaluacion);
   } else if (t === 'torneos' && S.adminSalas) {
     const aprob = ESC;
     body = `<article class="card"><h3>${ico('trophy')}Nuevo torneo</h3>
@@ -491,6 +494,8 @@ P16() {
    ${stt ? `<p class="estadovoz claro" aria-live="polite">${VOZ.textoEstado()}</p>` : ''}</div></div>` });
 },
 };
+
+R.PEV = () => shell('Tu opinión', EVAL.cuerpoFinal()); // cuestionario final del modo evaluación (no está en el selector «Ir a»)
 
 function humorSeg() { return `<div class="seg" role="group" aria-label="Tono del sensei">${['Serio', 'Algo de humor', 'Chistoso'].map((x, i) => `<button aria-pressed="${U.humor === i}" onclick="guardarPrefs({humor:${i}});render()">${x}</button>`).join('')}</div>`; }
 function prefs() {
@@ -533,6 +538,7 @@ function torneoActual() {
 window.go = id => {
   if (S.screen === 'P08' && id !== 'P08') { EMO.timbreLlamada(false); VOZ.detener(); VOZ.callar(); }
   S.screen = id; S.parcial = '';
+  EVAL.alNavegar(id, S);
   render(); window.scrollTo(0, 0);
   const h = $('#vista h1, #vista h2'); h && h.focus({ preventScroll: true });
   cargarDatos(id);
@@ -803,6 +809,7 @@ window.adminTab = async (tab, silencioso) => {
     if (tab === 'metricas') S.metricas = await API.admin.metricas();
     if (tab === 'escenarios') S.adminEsc = await API.admin.escenarios();
     if (tab === 'torneos') S.adminSalas = (await API.admin.salas()).salas;
+    if (tab === 'evaluacion') S.evaluacion = await API.admin.evaluacion();
     if (S.screen === 'P15') render();
   } catch (e) { if (e.status === 401 || e.status === 403) API.LS.del('cyberdojo_token_admin'); toast(e.message, 'warn'); render(); }
 };
@@ -902,10 +909,11 @@ function render() {
   $('#jump').value = S.screen;
   const h = $('#vista h1, #vista h2'); h && h.setAttribute('tabindex', '-1');
   const fab = $('#fab');
-  fab.hidden = S.screen === 'P08' || S.screen === 'P16';
+  fab.hidden = S.screen === 'P08' || S.screen === 'P16' || S.screen === 'PEV';
   fab.classList.toggle('sinnav', SIN_NAV.includes(S.screen));
   fab.classList.toggle('confooter', S.screen === 'P07');  $('#oido').classList.toggle('sinnav', SIN_NAV.includes(S.screen));
   pintarModal();
+  EVAL.alRenderizar();
 }
 
 function pintarEstado(salud) {
@@ -933,7 +941,9 @@ API.alCambiar(async on => {
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 EMO.activo = U.sonidos !== false;
 
+EVAL.conectar({ S, modal, cerrarModal, go: id => window.go(id), render, esc, toast });
 (async function iniciar() {
+  EVAL.iniciar(); // lee ?eval de la URL; sin él, la app no cambia en nada
   const hash = location.hash.slice(1);
   const mSala = hash.match(/sala=([A-Z0-9]{6})/i);
   if (/^P\d\d$/.test(hash)) S.screen = hash;

@@ -77,6 +77,33 @@
       try { return await pedir('POST', '/api/combates', c); } catch (e) { if (e.offline) { encolar({ tipo: 'combate', datos: c }); return null; } throw e; }
     },
 
+    /** Modo evaluación (app/js/evaluacion.js). Si no hay red o la sesión venció, el envío queda en una cola propia
+     *  que sobrevive a "Cerrar sesión" y se reintenta solo; el servidor descarta duplicados. */
+    evaluacion: {
+      cola: () => LS.get('cyberdojo_eval_cola', []),
+      async enviar(ruta, datos) {
+        try { await pedir('POST', ruta, datos); return true; } catch (e) {
+          if (e.offline || e.status === 401) { LS.set('cyberdojo_eval_cola', [...API.evaluacion.cola(), { ruta, datos }]); return false; }
+          console.warn('[evaluación] el servidor rechazó el registro:', e.message);
+          return null;
+        }
+      },
+      tarea: d => API.evaluacion.enviar('/api/evaluacion/tarea', d),
+      final: d => API.evaluacion.enviar('/api/evaluacion/final', d),
+      async reenviar() {
+        const restantes = [];
+        const c = API.evaluacion.cola();
+        for (let i = 0; i < c.length; i++) {
+          try { await pedir('POST', c[i].ruta, c[i].datos); } catch (e) {
+            if (e.offline || e.status === 401) { restantes.push(...c.slice(i)); break; }
+            console.warn('[evaluación] registro descartado:', e.message);
+          }
+        }
+        LS.set('cyberdojo_eval_cola', restantes);
+        return restantes.length;
+      },
+    },
+
     /** Envía todo lo pendiente. Devuelve el perfil actualizado o null. */
     async sincronizar() {
       const c = cola();
@@ -119,6 +146,13 @@
       async csv() {
         const token = LS.get('cyberdojo_token_admin');
         const r = await fetch('/api/admin/metricas.csv', { headers: { authorization: 'Bearer ' + token } });
+        if (!r.ok) throw new ErrorApi('No se pudo exportar', r.status);
+        return r.blob();
+      },
+      evaluacion: () => pedir('GET', '/api/admin/evaluacion', null, { admin: true }),
+      async evaluacionCsv() {
+        const token = LS.get('cyberdojo_token_admin');
+        const r = await fetch('/api/admin/evaluacion.csv', { headers: { authorization: 'Bearer ' + token } });
         if (!r.ok) throw new ErrorApi('No se pudo exportar', r.status);
         return r.blob();
       },
