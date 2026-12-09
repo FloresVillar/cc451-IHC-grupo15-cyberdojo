@@ -156,6 +156,12 @@
         if (!r.ok) throw new ErrorApi('No se pudo exportar', r.status);
         return r.blob();
       },
+      async evaluacionInforme() {
+        const token = LS.get('cyberdojo_token_admin');
+        const r = await fetch('/api/admin/evaluacion.md', { headers: { authorization: 'Bearer ' + token } });
+        if (!r.ok) throw new ErrorApi('No se pudo generar el informe', r.status);
+        return r.blob();
+      },
       escenarios: () => pedir('GET', '/api/admin/escenarios', null, { admin: true }),
       generar: datos => pedir('POST', '/api/admin/escenarios/generar', datos, { admin: true, timeout: 60000 }),
       actualizar: (id, datos) => pedir('PUT', '/api/admin/escenarios/' + encodeURIComponent(id), datos, { admin: true }),

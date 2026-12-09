@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { firmar, verificar } from './auth.js';
 import { BANCO, TACTICAS } from '../llm/gateway.js';
 import { validarEscenario, sanitizar } from '../llm/guardrails.js';
-import { validarTarea, validarFinal, resumenEvaluacion, csvEvaluacion } from './evaluacion.js';
+import { validarTarea, validarFinal, resumenEvaluacion, csvEvaluacion, informeMarkdown } from './evaluacion.js';
 import '../../app/js/reglas.js';
 const R = globalThis.REGLAS;
 
@@ -347,6 +347,13 @@ export function crearApp({ env = process.env, store, gateway, hub }) {
     soloAdmin(u);
     res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="cyberdojo_evaluacion.csv"' });
     res.end('﻿' + csvEvaluacion(evaluaciones()));
+    return undefined;
+  }, { stream: true });
+
+  ruta('GET', '/api/admin/evaluacion.md', (_r, u, _p, _b, _url, res) => {
+    soloAdmin(u);
+    res.writeHead(200, { 'content-type': 'text/markdown; charset=utf-8', 'content-disposition': 'attachment; filename="cyberdojo_informe_evaluacion.md"' });
+    res.end(informeMarkdown(evaluaciones()));
     return undefined;
   }, { stream: true });
 

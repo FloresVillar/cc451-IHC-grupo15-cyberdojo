@@ -6,7 +6,7 @@ import { crearStore } from '../src/server/store.js';
 import { crearHub } from '../src/server/tiempo-real.js';
 import { crearApp } from '../src/server/app.js';
 import { crearGateway } from '../src/llm/gateway.js';
-import { puntajeSUS, validarTarea, validarFinal, resumenEvaluacion, csvEvaluacion } from '../src/server/evaluacion.js';
+import { puntajeSUS, validarTarea, validarFinal, resumenEvaluacion, csvEvaluacion, informeMarkdown, intervaloWilson, alfaCronbach, interpretarSUS } from '../src/server/evaluacion.js';
 import '../app/js/evaluacion.js'; // clásico: deja el núcleo en globalThis.EVAL
 
 const { crearNucleo, TAREAS, ASQ, SUS } = globalThis.EVAL;
@@ -86,6 +86,31 @@ const api = async (metodo, ruta, token, body, crudo = false) => {
   return crudo ? r : { status: r.status, datos: await r.json() };
 };
 const login = async email => (await api('POST', '/api/auth/login', null, { email })).datos.token;
+
+test('rúbrica 4.2: Wilson, alfa de Cronbach, eficiencia, dispersión y control de la muestra', () => {
+  assert.deepEqual(intervaloWilson(5, 5), [57, 100]); // 5 de 5: aun así el intervalo no llega a ser 100 por abajo
+  assert.deepEqual(intervaloWilson(0, 0), null);
+  assert.equal(alfaCronbach([[1, 1, 1]]), null, 'con un solo caso no hay alfa');
+  assert.equal(alfaCronbach([[2, 2], [2, 2]]), null, 'sin varianza no hay alfa');
+  assert.equal(alfaCronbach([[1, 1], [2, 2], [3, 3]]), 1, 'ítems idénticos = consistencia perfecta');
+  assert.equal(interpretarSUS(90), 'excelente'); assert.equal(interpretarSUS(75), 'buena'); assert.equal(interpretarSUS(60), 'aceptable'); assert.equal(interpretarSUS(40), 'deficiente');
+  const t = (p, ms, completada) => ({ tipo: 'tarea', participante: p, tarea: 'T1', completada, ms, errores: 0, asq: [2, 2, 2], pasos: [], comentario: '' });
+  const r = resumenEvaluacion([t('AAA', 30000, true), t('BBB', 60000, true), t('CCC', 90000, false)]);
+  const t1 = r.tareas[0];
+  assert.equal(t1.segundos_mediana, 45); assert.equal(t1.segundos_de, 21.2);
+  assert.equal(t1.eficiencia_obj_min, 1, '(2 + 1 + 0) / 3 objetivos por minuto');
+  assert.equal(t1.exito_ic95.length, 2);
+  assert.deepEqual(r.muestra, { requerida: 5, cumple: false });
+});
+
+test('informe 4.1 a 4.5: trae las cinco secciones, las fórmulas y marca lo pendiente del grupo', () => {
+  const md = informeMarkdown([{ tipo: 'tarea', participante: 'AAA', tarea: 'T1', completada: true, ms: 30000, errores: 1, asq: [2, 3, 2], pasos: [], comentario: 'texto libre' },
+    { tipo: 'final', participante: 'AAA', sus: [5, 1, 5, 1, 5, 1, 5, 1, 5, 1], extras: [5, 4], puntaje_sus: 100, comentario: '' }], { fecha: '2026-12-09' });
+  for (const s of ['## 4.1', '## 4.2', '## 4.3', '## 4.4', '## 4.5']) assert.ok(md.includes(s), s);
+  assert.ok(md.includes('2,5 ×') && md.includes('| AAA | T1 | sí | 30 | 1 |'));
+  assert.ok(md.includes('NO cumple todavía') && md.includes('Pendiente'));
+  assert.ok(!/\/home\/|[A-Z]:\\/.test(md), 'el informe no lleva rutas de la máquina');
+});
 
 test('API: guardar tareas y SUS exige sesión y descarta reintentos duplicados', async () => {
   assert.equal((await api('POST', '/api/evaluacion/tarea', null, tareaOk())).status, 401);

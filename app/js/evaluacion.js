@@ -196,7 +196,9 @@
         <p class="small">Utilidad ${f(r.extras.utilidad_prom, '/5')} · Seguir usándola ${f(r.extras.seguir_usando_prom, '/5')} (meta ≥ ${r.extras.meta})${ok(r.extras.cumple)}</p></div>
       ${r.comentarios.length ? `<div class="card"><h3>Comentarios</h3>${r.comentarios.map(c => `<p class="small"><b>${ctx.esc(c.participante)} · ${ctx.esc(c.donde)}:</b> ${ctx.esc(c.texto)}</p>`).join('')}</div>` : ''}
       <p class="small muted">${ctx.esc(r.nota)}</p>
-      <div class="row"><button class="btn" onclick="EVAL.exportarCSV()">⬇️ CSV</button></div>`;
+      <div class="card"><h3>Calidad de los datos</h3><p class="small">Muestra: ${r.participantes} de ${r.muestra.requerida} participantes${ok(r.muestra.cumple)} · alfa de Cronbach SUS ${f(r.confiabilidad.sus_alfa)} · ASQ ${f(r.confiabilidad.asq_alfa)} (aceptable ≥ 0,70)</p>
+        <p class="small">Satisfacción general: SUS ${f(r.satisfaccion_general.sus)} (${f(r.satisfaccion_general.interpretacion)}) · ASQ ${f(r.satisfaccion_general.asq_prom, '/7')}</p></div>
+      <div class="btn-row"><button class="btn secondary" onclick="EVAL.exportarCSV()">CSV</button><button class="btn secondary" onclick="EVAL.exportarInforme()">Informe .md (4.1–4.5)</button></div>`;
   }
 
   g.EVAL = {
@@ -237,6 +239,13 @@
         const b = await g.API.admin.evaluacionCsv();
         const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'cyberdojo_evaluacion.csv'; a.click();
         ctx.toast('CSV descargado', 'ok');
+      } catch (e) { ctx.toast(e.message, 'warn'); }
+    },
+    async exportarInforme() {
+      try {
+        const b = await g.API.admin.evaluacionInforme();
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'cyberdojo_informe_evaluacion.md'; a.click();
+        ctx.toast('Informe descargado', 'ok');
       } catch (e) { ctx.toast(e.message, 'warn'); }
     },
   };
