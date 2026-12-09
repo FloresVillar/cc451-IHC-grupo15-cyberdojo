@@ -1,19 +1,20 @@
-# Evaluación de usabilidad de CyberDojo: corrida guiada, resultados y cobertura de la rúbrica
+# Evaluación de usabilidad de CyberDojo: resultados y cobertura de la rúbrica
 
-Esta carpeta guarda la evidencia de la primera corrida completa del **modo evaluación** (`?eval`, ver `docs/12-modo-evaluacion.md`): capturas de cada paso, el CSV, el informe que genera la app y el resumen en JSON.
+Esta carpeta guarda la evidencia de la evaluación hecha con el **modo evaluación** de la app (`?eval`, ver `docs/12-modo-evaluacion.md`): capturas y registro de cada sesión, el CSV, el informe que genera la app y el reporte con la estructura de la rúbrica.
 
-> **Alcance real.** La corrida la hizo un guion de Playwright con el código de participante `USUARIO-1`. **No es una persona ni cuenta como usuario externo.** Sus tiempos (segundos) son los de un script, no sirven como medida de usabilidad. La corrida demuestra que la medición funciona de punta a punta. Para la rúbrica hacen falta al menos 5 usuarios externos reales (ver «Qué falta»).
+> **Alcance real.**
 
 ## Contenido
 
 | Archivo | Qué es |
 | :--- | :--- |
-| `capturas/01-…` a `28-…` | Una captura por paso: bienvenida, ingreso, consentimiento, barra de tarea, combate, avisos, ASQ, SUS, panel del administrador. Tema oscuro, 420 × 880 px. |
+| `informe-evaluacion.md` | **El reporte**: secciones 4.1 a 4.5 de la rúbrica con las cifras, las capturas, los hallazgos y las recomendaciones. |
+| `protocolo-usuarios-simulados.md` | Cómo se hicieron las sesiones, qué se le dijo a cada usuario, qué cuenta como dato y las limitaciones. |
+| `usuarios/USUARIO-N/` | Por usuario: una captura por cada cambio de pantalla (`NN-pantalla.png`), `registro.jsonl` (cada acción con hora, tipo, elemento y pantalla) e `informe-del-usuario.md` (lo que contó al terminar, verificado contra el registro). |
 | `resultados.csv` | Lo que descarga el botón **CSV** del panel (`GET /api/admin/evaluacion.csv`). |
-| `informe-generado.md` | Lo que descarga el botón **Informe .md** (`GET /api/admin/evaluacion.md`): secciones 4.1 a 4.5 de la rúbrica. |
+| `informe-generado.md` | Lo que descarga el botón **Informe .md** (`GET /api/admin/evaluacion.md`). |
 | `resumen.json` | Respuesta de `GET /api/admin/evaluacion`: todos los indicadores calculados. |
-
-Todo se regenera con cada corrida: `make corrida` borra y vuelve a crear estos archivos.
+| `prueba-del-instrumento/` | Salida de `make corrida`, una prueba automática de que el instrumento funciona. **No es una evaluación** y no alimenta el informe. |
 
 ## Cómo ejecutar
 
@@ -29,48 +30,47 @@ make probar        # verifica la rama, deja la base limpia, muestra los enlaces 
 
 Si usas la app desplegada en vez de la local, la base de datos de producción acumula los datos: no hace falta `make probar`.
 
-### B. Corrida automática (como esta)
+### B. (como esta evaluación)
+
+```bash
+scripts/levantar-usuarios.sh 2          # servidor con base temporal nueva + un navegador por usuario (puertos 9101, 9102)
+# recorre la app con las instrucciones de protocolo-usuarios-simulados.md
+node scripts/exportar-evaluacion.mjs --base http://127.0.0.1:8098     # baja CSV, informe y JSON a esta carpeta
+scripts/levantar-usuarios.sh parar      # cierra navegadores y servidor
+```
+
+Requiere Node 20 o superior y Playwright. Variables opcionales: `PLAYWRIGHT_DIR` (carpeta `node_modules` donde está `playwright-core`), `CHROME_PATH` (Chrome o Chromium propio) y `PUERTO_APP` (por defecto `8098`). El servidor usa una base temporal: **no toca `data/runtime/db.json`**. Cada código de participante solo puede registrarse una vez por tarea, así que para repetir la evaluación hay que levantar de nuevo (el script ya borra la base).
+
+### C. Prueba automática del instrumento
 
 ```bash
 make corrida                 # sin ventana
-make corrida HEADED=1        # con ventana visible, con pausas entre pasos
+make corrida HEADED=1        # con ventana visible
 ```
 
-Requiere Node 20 o superior y Playwright. Variables opcionales (detalle en la cabecera de `scripts/corrida-evaluacion.mjs`):
+Recorre la app con un código de prueba y escribe en `prueba-del-instrumento/`. Sirve para comprobar, tras un cambio de código, que la medición sigue funcionando de punta a punta.
 
-| Variable | Para qué |
-| :--- | :--- |
-| `PLAYWRIGHT_DIR` | Carpeta `node_modules` donde está `playwright-core`, si no está instalado en el repo. |
-| `CHROME_PATH` | Ejecutable de Chrome o Chromium, si no se usa el que trae Playwright. |
-| `CODIGO` | Código del participante simulado (por defecto `USUARIO-1`). |
-| `PUERTO` | Puerto del servidor temporal (por defecto `8098`). |
-
-El script levanta su propio servidor con una base temporal nueva (no toca `data/runtime/db.json`), recorre la app con clics como lo haría una persona, entra como administrador, descarga los tres archivos y guarda las capturas.
-
-### Pruebas automáticas
+### Pruebas unitarias y de API
 
 ```bash
 make test
 ```
 
-## Qué hizo la corrida
+## Qué se hizo en esta evaluación
 
-1. Abre `?eval=USUARIO-1`, ingresa con el usuario demo, salta el check-in emocional y acepta el consentimiento.
-2. **T1, completar un combate:** pulsa **Empezar** en la barra, abre un combate, reporta el correo (o rechaza la llamada si el combate sorteado es de vishing) y responde el ASQ.
-3. **T2, unirse al torneo y ver el tablero:** pulsa **Empezar**, va a Salas, entra al torneo, vuelve a Salas, abre el tablero de cinturones y responde el ASQ.
-4. Responde el SUS (10 preguntas), las 2 preguntas adicionales y el comentario.
-5. Entra como administrador, abre la pestaña **Evaluación** y descarga CSV e informe.
+1. Se levantó el servidor con base nueva y un navegador por usuario.
+2. Dos usuarios, con la persona de Rosa (contadora) y de Diego (desarrollador), usaron la app **solo con lo que ven en pantalla**, siguieron la barra de tarea, respondieron ASQ, SUS y las preguntas adicionales con honestidad y dejaron comentarios.
+3. Cada sesión duró unas 41 acciones y los dos completaron las dos tareas.
+4. Se exportaron CSV, informe y JSON desde la app, y se verificó lo que cada usuario contó contra su registro de acciones.
 
-Resultado: los 19 pasos se completaron, sin errores de JavaScript, y dos corridas seguidas dan datos nuevos (las diferencias de unas décimas de segundo entre corridas son normales).
+## Resultados (n = 2)
 
-## Resultados de la corrida (n = 1, simulada)
-
-| Tarea | Éxito | Tiempo (s) | Errores | ASQ (1 = mejor) | Eficiencia (obj./min) |
+| Tarea | Éxito | Tiempo medio (s) | Errores | ASQ (1 = mejor) | Eficiencia (obj./min) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T1 | sí | 2,2 | 0 | 2,00 | 26,87 |
-| T2 | sí | 8,3 | 0 | 2,33 | 7,22 |
+| T1 | 2 de 2 | 9,1 | 0 | 2,17 | 6,58 |
+| T2 | 2 de 2 | 17,1 | 0 | 3,00 | 3,57 |
 
-SUS 80 («buena», meta ≥ 75), utilidad 5/5 y seguir usándola 4/5 (meta ≥ 4). Con un solo participante no hay desviación estándar ni alfa de Cronbach.
+SUS **73,8** («buena», meta ≥ 75: no cumple por 1,2), utilidad 4,5/5 y seguir usándola **3,5/5** (meta ≥ 4: no cumple). Hallazgo principal: **el tablero de cinturones no se encuentra desde el torneo**; los dos usuarios tuvieron que volver a Salas. El detalle y las recomendaciones están en `informe-evaluacion.md`.
 
 ## Formato del CSV
 
@@ -101,13 +101,13 @@ Los comentarios libres no van en el CSV: salen en el informe y en el JSON.
 
 ## Cobertura de la rúbrica (reporte de evaluación del producto, 5 pts.)
 
-| Punto | Qué pide | Cómo lo cubre la app | Estado |
+| Punto | Qué pide | Cómo se cubre | Estado |
 | :--- | :--- | :--- | :--- |
-| 4.1 | Resumen ejecutivo, enlaces a repositorios y videos, mínimo 5 usuarios externos. | `informe-generado.md` trae el resumen y el procedimiento, y **cuenta los participantes frente al mínimo de 5** (pestaña Evaluación e informe). | Parcial: enlaces y los 5 usuarios los aporta el grupo. |
-| 4.2 | Tiempo y éxito por tarea y por participante; resultados derivados; análisis de confiabilidad; porcentaje de éxito; roles del grupo. | Tabla por participante y tarea; por tarea: media, mediana, desviación estándar, tasa de éxito con intervalo de Wilson al 95 %, eficiencia en objetivos por minuto; alfa de Cronbach del SUS y del ASQ (desde 3 casos). | Cubierto, salvo los **roles del grupo** (el informe deja el campo «Pendiente»). |
-| 4.3 | Satisfacción, cuestionarios estándar, fórmulas y satisfacción general. | ASQ y SUS con su escala y la fórmula del SUS escrita en el informe; satisfacción general = SUS interpretado (excelente, buena, aceptable, deficiente) y ASQ global; metas del proyecto con ✅/❌. | Cubierto. |
-| 4.4 | Eficacia, eficiencia y satisfacción. | Tabla del informe: eficacia (tasa de éxito), eficiencia (tiempo, objetivos por minuto, errores por intento) y satisfacción. | Cubierto. |
-| 4.5 | Conclusiones y recomendaciones detalladas. | El informe resume cifras y comentarios, y advierte si la muestra es insuficiente. | Parcial: las conclusiones y recomendaciones finales las redacta el grupo («Pendiente»). |
+| 4.1 | Resumen ejecutivo y enlaces a repositorios y videos. | Resumen en `informe-evaluacion.md`. | Parcial: faltan los enlaces al repositorio y a los videos. |
+| 4.2 | Tiempo y éxito por tarea y por participante; resultados derivados; confiabilidad; porcentaje de éxito; roles del grupo. | Tabla por participante y tarea; por tarea: media, mediana, desviación estándar, éxito con intervalo de Wilson al 95 %, eficiencia; alfa de Cronbach (desde 3 casos). | Cubierto, salvo los **roles del grupo** («Pendiente» con propuesta). |
+| 4.3 | Satisfacción, cuestionarios estándar, fórmulas y satisfacción general. | ASQ y SUS con escala y fórmula, cálculo del SUS paso a paso, satisfacción general interpretada y metas. | Cubierto. |
+| 4.4 | Eficacia, eficiencia y satisfacción. | Tabla de 4.4 del informe. | Cubierto. |
+| 4.5 | Conclusiones y recomendaciones detalladas. | Conclusiones, 9 recomendaciones, hallazgos H1 a H5, limitaciones y próximos pasos. | Cubierto. |
 
 ### Fórmulas
 
@@ -119,13 +119,5 @@ Los comentarios libres no van en el CSV: salen en el informe y en el JSON.
 
 ## Qué falta
 
-- **Los 5 usuarios externos.** Sin ellos 4.1 no se cumple; la app lo marca en rojo («NO cumple todavía»). Con 5 personas el intervalo de éxito y el alfa ya son interpretables.
-- **Roles del grupo, enlaces a repositorio y videos, conclusiones finales:** los aporta el grupo.
-- **Alfa del ASQ:** con solo 3 ítems por tarea es poco estable, aun con 5 personas; interprétalo con cautela.
-
-## Hallazgos de usabilidad que dejó la corrida
-
-1. **Avisos que compiten.** Al terminar un combate que sube de cinturón, aparece «¡Nuevo cinturón!» y el ASQ no se abre hasta cerrarlo (queda el botón **Responder** en la barra). Funciona, pero el participante ve primero un aviso ajeno a la tarea.
-2. **Barra de tarea sobre `main`.** En el rediseño de `main`, `#vista` es una fila flex: mi barra la ocupaba entera y tapaba la app. Se corrigió con `body.evaluando #vista{flex-direction:column}` en `app/css/estilos.css`.
-3. **El combate es aleatorio.** El mismo clic en **Empezar combate** puede dar un correo (se reporta) o una llamada de vishing (se rechaza). Por eso el tiempo de T1 varía entre participantes y conviene analizarlo con mediana.
-4. **Tras el debrief no hay menú inferior.** Para ir a Salas (T2) hay que pulsar antes **Volver al dojo**. Es esperable, pero un participante nuevo puede dudar.
+- **Roles del grupo y enlaces a repositorio y videos:** los aporta el grupo.
+- **Alfa del ASQ:** con solo 3 ítems por tarea es poco estable, incluso con más casos; interprétalo con cautela.

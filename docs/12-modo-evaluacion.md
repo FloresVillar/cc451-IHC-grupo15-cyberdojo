@@ -77,6 +77,7 @@ Si la persona no completó la tarea o tuvo errores, el comentario libre pregunta
 - `app/js/evaluacion.js`: estado de la evaluación y pantallas (barra, avisos y cuestionarios).
 - `src/server/evaluacion.js`: validación, puntajes, indicadores del informe y generación del informe.
 - `test/evaluacion.test.js`: pruebas de puntajes, indicadores, informe, API y estado del cliente.
-- `scripts/corrida-evaluacion.mjs`: corrida guiada con Playwright (`make corrida`).
+- `scripts/corrida-evaluacion.mjs`: prueba automática del instrumento (`make corrida`); no es una evaluación.
+- `scripts/usuario-simulado.mjs`, `scripts/levantar-usuarios.sh`, `scripts/exportar-evaluacion.mjs`: sesiones de evaluación y exportación de resultados (ver `docs/evaluacion-usabilidad/protocolo-usuarios-simulados.md`).
 
 Resultados de la corrida guiada, cobertura de la rúbrica y definición de cada columna del CSV: `docs/evaluacion-usabilidad/README.md`.

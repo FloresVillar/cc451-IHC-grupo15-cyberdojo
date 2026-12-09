@@ -1,0 +1,41 @@
+{"t":"2026-12-09T19:46:04.800Z","accion":"clic","n":2,"etiqueta":"Ya tengo cuenta","pantalla":"P01"}
+{"t":"2026-12-09T19:46:07.526Z","accion":"clic","n":4,"etiqueta":"Continuar","pantalla":"P02"}
+{"t":"2026-12-09T19:46:09.920Z","accion":"clic","n":2,"etiqueta":"normal","pantalla":"P05"}
+{"t":"2026-12-09T19:46:12.443Z","accion":"clic","n":1,"etiqueta":"Entendido, empezar","pantalla":"P05"}
+{"t":"2026-12-09T19:46:15.233Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P05"}
+{"t":"2026-12-09T19:46:18.167Z","accion":"clic","n":8,"etiqueta":"Empezar combate","pantalla":"P05"}
+{"t":"2026-12-09T19:46:21.080Z","accion":"clic","n":4,"etiqueta":"RT DE Recaudación Tributaria Nacional <notificaciones@rtn-av","pantalla":"P07"}
+{"t":"2026-12-09T19:46:24.137Z","accion":"clic","n":9,"etiqueta":"Reportar","pantalla":"P07"}
+{"t":"2026-12-09T19:46:34.845Z","accion":"clic","n":1,"etiqueta":"Seguir entrenando","pantalla":"P09"}
+{"t":"2026-12-09T19:46:38.272Z","accion":"clic","n":1,"etiqueta":"Responder","pantalla":"P09"}
+{"t":"2026-12-09T19:46:42.291Z","accion":"escala","n":1,"valor":2,"pregunta":"En general, estoy satisfecho con la facilidad para completar esta tarea."}
+{"t":"2026-12-09T19:46:43.316Z","accion":"escala","n":2,"valor":2,"pregunta":"En general, estoy satisfecho con el tiempo que me tomó completar esta tarea."}
+{"t":"2026-12-09T19:46:44.332Z","accion":"escala","n":3,"valor":3,"pregunta":"En general, estoy satisfecho con la ayuda y los mensajes de la app mientras la h"}
+{"t":"2026-12-09T19:46:45.347Z","accion":"escribir","n":4,"texto":"Al terminar el combate no veia el boton Responder de la barra; tuve que pulsar Seguir entrenando para que aparecieran las preguntas."}
+{"t":"2026-12-09T19:46:48.427Z","accion":"clic","n":5,"etiqueta":"Enviar","pantalla":"P09"}
+{"t":"2026-12-09T19:46:51.304Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P09"}
+{"t":"2026-12-09T19:46:54.201Z","accion":"clic","n":10,"etiqueta":"Volver al dojo","pantalla":"P09"}
+{"t":"2026-12-09T19:46:56.633Z","accion":"clic","n":5,"etiqueta":"Salas","pantalla":"P05"}
+{"t":"2026-12-09T19:47:04.923Z","accion":"clic","n":13,"etiqueta":"Entrar al torneo","pantalla":"P11"}
+{"t":"2026-12-09T19:47:08.119Z","accion":"clic","n":2,"etiqueta":"","pantalla":"P12"}
+{"t":"2026-12-09T19:47:10.729Z","accion":"clic","n":14,"etiqueta":"Tablero de cinturones","pantalla":"P11"}
+{"t":"2026-12-09T19:47:13.333Z","accion":"clic","n":1,"etiqueta":"Responder","pantalla":"P13"}
+{"t":"2026-12-09T19:47:17.643Z","accion":"escala","n":1,"valor":3,"pregunta":"En general, estoy satisfecho con la facilidad para completar esta tarea."}
+{"t":"2026-12-09T19:47:18.628Z","accion":"escala","n":2,"valor":2,"pregunta":"En general, estoy satisfecho con el tiempo que me tomó completar esta tarea."}
+{"t":"2026-12-09T19:47:19.612Z","accion":"escala","n":3,"valor":3,"pregunta":"En general, estoy satisfecho con la ayuda y los mensajes de la app mientras la h"}
+{"t":"2026-12-09T19:47:20.589Z","accion":"escribir","n":4,"texto":"Entre al torneo, pero al principio no entendi que el tablero de cinturones estaba dentro de Salas y no en la pantalla del torneo."}
+{"t":"2026-12-09T19:47:21.558Z","accion":"clic","n":5,"etiqueta":"Enviar","pantalla":"P13"}
+{"t":"2026-12-09T19:47:26.171Z","accion":"escala","n":2,"valor":3,"pregunta":"Creo que me gustaría usar CyberDojo con frecuencia."}
+{"t":"2026-12-09T19:47:27.155Z","accion":"escala","n":3,"valor":2,"pregunta":"Encontré CyberDojo innecesariamente complejo."}
+{"t":"2026-12-09T19:47:28.141Z","accion":"escala","n":4,"valor":4,"pregunta":"Pensé que CyberDojo era fácil de usar."}
+{"t":"2026-12-09T19:47:29.122Z","accion":"escala","n":5,"valor":1,"pregunta":"Creo que necesitaría el apoyo de un técnico para poder usar CyberDojo."}
+{"t":"2026-12-09T19:47:30.114Z","accion":"escala","n":6,"valor":4,"pregunta":"Encontré que las diversas funciones de CyberDojo estaban bien integradas."}
+{"t":"2026-12-09T19:47:31.104Z","accion":"escala","n":7,"valor":2,"pregunta":"Pensé que había demasiada inconsistencia en CyberDojo."}
+{"t":"2026-12-09T19:47:32.103Z","accion":"escala","n":8,"valor":4,"pregunta":"Imagino que la mayoría de las personas aprenderían a usar CyberDojo muy rápidame"}
+{"t":"2026-12-09T19:47:33.092Z","accion":"escala","n":9,"valor":2,"pregunta":"Encontré CyberDojo muy incómodo de usar."}
+{"t":"2026-12-09T19:47:34.090Z","accion":"escala","n":10,"valor":3,"pregunta":"Me sentí muy seguro usando CyberDojo."}
+{"t":"2026-12-09T19:47:35.076Z","accion":"escala","n":11,"valor":2,"pregunta":"Necesité aprender muchas cosas antes de poder empezar con CyberDojo."}
+{"t":"2026-12-09T19:47:36.052Z","accion":"escala","n":12,"valor":4,"pregunta":"Los ataques que practiqué se parecen a los que me pueden llegar en mi trabajo."}
+{"t":"2026-12-09T19:47:37.022Z","accion":"escala","n":13,"valor":3,"pregunta":"Me gustaría seguir usándola."}
+{"t":"2026-12-09T19:47:37.997Z","accion":"escribir","n":14,"texto":"Lo del correo fue claro. Me confundio que el boton Responder de la barra no aparecia hasta que pulse Seguir entrenando, y que el tablero de cinturones estuviera dentro de Salas."}
+{"t":"2026-12-09T19:47:38.948Z","accion":"clic","n":15,"etiqueta":"Enviar y terminar","pantalla":"PEV"}

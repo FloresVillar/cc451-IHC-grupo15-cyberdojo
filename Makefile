@@ -3,7 +3,7 @@ PUERTO ?= 8080
 
 .PHONY: ayuda rama limpio probar test urls corrida
 ayuda:
-	@echo "make corrida  recorrido automático con Playwright: capturas, CSV e informe en docs/evaluacion-usabilidad/"
+	@echo "make corrida  prueba automática del instrumento (salida en docs/evaluacion-usabilidad/prueba-del-instrumento/)"
 	@echo "make probar   deja la base limpia, muestra los enlaces e inicia el servidor"
 	@echo "make limpio   solo reinicia la base de datos de la demo"
 	@echo "make test     pruebas de evaluación, LLM y reglas"

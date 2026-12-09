@@ -1,6 +1,9 @@
 participante,tarea,completada,segundos,errores,asq1,asq2,asq3,asq_prom
-USUARIO-1,T1,1,2.2,0,2,2,2,2
-USUARIO-1,T2,1,8.3,0,2,3,2,2.33
+USUARIO-2,T1,1,9.3,0,2,2,2,2
+USUARIO-1,T1,1,8.9,0,2,2,3,2.33
+USUARIO-2,T2,1,14.8,0,3,2,5,3.33
+USUARIO-1,T2,1,19.4,0,3,2,3,2.67
 
 participante,sus,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,utilidad,seguir_usando
-USUARIO-1,80,4,2,4,2,5,1,4,2,4,2,5,4
+USUARIO-2,75,4,2,4,1,4,3,4,2,4,2,5,4
+USUARIO-1,72.5,3,2,4,1,4,2,4,2,3,2,4,3
