@@ -5,7 +5,7 @@
 // Variables opcionales:
 //   PLAYWRIGHT_DIR  carpeta node_modules donde está playwright-core (si no, se busca desde este repo)
 //   CHROME_PATH     ejecutable de Chrome/Chromium (si no, el que trae Playwright)
-//   CODIGO          código del participante (por defecto KAIKU) · PUERTO (por defecto 8098) · HEADED=1 para ver la ventana
+//   CODIGO          código del participante (por defecto USUARIO-1) · PUERTO (por defecto 8098) · HEADED=1 para ver la ventana
 // Es una corrida automatizada: sus tiempos son los de un guion, no los de una persona. No cuenta como usuario externo.
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 const require = createRequire(process.env.PLAYWRIGHT_DIR ? process.env.PLAYWRIGHT_DIR.replace(/\/?$/, '/') : import.meta.url);
 const { chromium } = require('playwright-core');
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..'), PUERTO = process.env.PUERTO || '8098', BASE = `http://127.0.0.1:${PUERTO}`;
-const CODIGO = (process.env.CODIGO || 'KAIKU').toUpperCase(), VISIBLE = !!process.env.HEADED;
+const CODIGO = (process.env.CODIGO || 'USUARIO-1').toUpperCase(), VISIBLE = !!process.env.HEADED;
 const CAPT = RAIZ + '/docs/evaluacion-usabilidad/capturas';
 rmSync(CAPT, { recursive: true, force: true }); mkdirSync(CAPT, { recursive: true });
 // Base temporal propia, siempre nueva: el servidor descarta duplicados por participante y tarea, y una base vieja daría datos viejos.

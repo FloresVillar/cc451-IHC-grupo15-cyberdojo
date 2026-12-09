@@ -12,13 +12,13 @@ Generado por la propia app el 2026-12-09 (modo evaluación, `?eval`). Datos anó
 
 | Participante | Tarea | Éxito | Tiempo (s) | Errores | ASQ prom. (1 = mejor) |
 |---|---|---|---|---|---|
-| KAIKU | T1 | sí | 2.3 | 0 | 2 |
-| KAIKU | T2 | sí | 8.8 | 0 | 2.33 |
+| USUARIO-1 | T1 | sí | 2.2 | 0 | 2 |
+| USUARIO-1 | T2 | sí | 8.3 | 0 | 2.33 |
 
 | Tarea | n | Éxito (IC 95 % de Wilson) | Tiempo medio (s) | Mediana (s) | Desv. est. (s) | Eficiencia (obj./min) | Errores prom. |
 |---|---|---|---|---|---|---|---|
-| T1 | 1 | 100 % [21–100] | 2.3 | 2.3 | — | 26.1 | 0 |
-| T2 | 1 | 100 % [21–100] | 8.8 | 8.8 | — | 6.82 | 0 |
+| T1 | 1 | 100 % [21–100] | 2.2 | 2.2 | — | 26.87 | 0 |
+| T2 | 1 | 100 % [21–100] | 8.3 | 8.3 | — | 7.22 | 0 |
 
 Confiabilidad (alfa de Cronbach): SUS — (n = 1), ASQ — (n = 2). Se calcula con 3 o más casos; con menos queda «—». Se considera aceptable un valor ≥ 0,70.
 Los tiempos de la media, la mediana y la desviación solo cuentan las tareas completadas; la desviación necesita 2 o más. Una tarea abandonada con «No puedo» cuenta como no lograda.
@@ -46,8 +46,8 @@ Roles asumidos por los miembros del grupo (facilitador, observador, anotador…)
 |---|---|---|
 | Eficacia | Tasa de éxito T1 = completadas / intentos | 100 % |
 | Eficacia | Tasa de éxito T2 = completadas / intentos | 100 % |
-| Eficiencia | Tiempo medio T1 · objetivos por minuto | 2.3 s · 26.1 |
-| Eficiencia | Tiempo medio T2 · objetivos por minuto | 8.8 s · 6.82 |
+| Eficiencia | Tiempo medio T1 · objetivos por minuto | 2.2 s · 26.87 |
+| Eficiencia | Tiempo medio T2 · objetivos por minuto | 8.3 s · 7.22 |
 | Eficiencia | Errores por intento T1 | 0 |
 | Eficiencia | Errores por intento T2 | 0 |
 | Satisfacción | SUS · ASQ | 80 · 2.17/7 |
@@ -57,14 +57,14 @@ Eficiencia por tiempo = media de (objetivos logrados ÷ minutos empleados) sobre
 ## 4.5 Conclusiones y recomendaciones
 
 - Con 1 participante(s), **la muestra no alcanza el mínimo de 5**: los resultados son indicativos, no concluyentes.
-- T1: éxito 100 %, 0 error(es) por intento, tiempo medio 2.3 s.
-- T2: éxito 100 %, 0 error(es) por intento, tiempo medio 8.8 s.
+- T1: éxito 100 %, 0 error(es) por intento, tiempo medio 2.2 s.
+- T2: éxito 100 %, 0 error(es) por intento, tiempo medio 8.3 s.
 - Satisfacción: SUS 80 frente a la meta de 75 (cumple).
 
 **Comentarios de los participantes**
 
-- KAIKU · T1: Corrida guiada con Playwright (no es un participante humano).
-- KAIKU · T2: Corrida guiada con Playwright (no es un participante humano).
-- KAIKU · final: Corrida guiada con Playwright (no es un participante humano).
+- USUARIO-1 · T1: Corrida guiada con Playwright (no es un participante humano).
+- USUARIO-1 · T2: Corrida guiada con Playwright (no es un participante humano).
+- USUARIO-1 · final: Corrida guiada con Playwright (no es un participante humano).
 
 Conclusiones y recomendaciones finales del grupo: **Pendiente** (redactarlas a partir de los hallazgos de arriba).

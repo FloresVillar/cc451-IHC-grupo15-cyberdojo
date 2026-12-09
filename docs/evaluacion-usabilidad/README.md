@@ -2,7 +2,7 @@
 
 Esta carpeta guarda la evidencia de la primera corrida completa del **modo evaluación** (`?eval`, ver `docs/12-modo-evaluacion.md`): capturas de cada paso, el CSV, el informe que genera la app y el resumen en JSON.
 
-> **Alcance real.** La corrida la hizo un guion de Playwright con el código de participante `KAIKU`. **No es una persona ni cuenta como usuario externo.** Sus tiempos (segundos) son los de un script, no sirven como medida de usabilidad. La corrida demuestra que la medición funciona de punta a punta. Para la rúbrica hacen falta al menos 5 usuarios externos reales (ver «Qué falta»).
+> **Alcance real.** La corrida la hizo un guion de Playwright con el código de participante `USUARIO-1`. **No es una persona ni cuenta como usuario externo.** Sus tiempos (segundos) son los de un script, no sirven como medida de usabilidad. La corrida demuestra que la medición funciona de punta a punta. Para la rúbrica hacen falta al menos 5 usuarios externos reales (ver «Qué falta»).
 
 ## Contenido
 
@@ -42,7 +42,7 @@ Requiere Node 20 o superior y Playwright. Variables opcionales (detalle en la ca
 | :--- | :--- |
 | `PLAYWRIGHT_DIR` | Carpeta `node_modules` donde está `playwright-core`, si no está instalado en el repo. |
 | `CHROME_PATH` | Ejecutable de Chrome o Chromium, si no se usa el que trae Playwright. |
-| `CODIGO` | Código del participante simulado (por defecto `KAIKU`). |
+| `CODIGO` | Código del participante simulado (por defecto `USUARIO-1`). |
 | `PUERTO` | Puerto del servidor temporal (por defecto `8098`). |
 
 El script levanta su propio servidor con una base temporal nueva (no toca `data/runtime/db.json`), recorre la app con clics como lo haría una persona, entra como administrador, descarga los tres archivos y guarda las capturas.
@@ -55,7 +55,7 @@ make test
 
 ## Qué hizo la corrida
 
-1. Abre `?eval=KAIKU`, ingresa con el usuario demo, salta el check-in emocional y acepta el consentimiento.
+1. Abre `?eval=USUARIO-1`, ingresa con el usuario demo, salta el check-in emocional y acepta el consentimiento.
 2. **T1, completar un combate:** pulsa **Empezar** en la barra, abre un combate, reporta el correo (o rechaza la llamada si el combate sorteado es de vishing) y responde el ASQ.
 3. **T2, unirse al torneo y ver el tablero:** pulsa **Empezar**, va a Salas, entra al torneo, vuelve a Salas, abre el tablero de cinturones y responde el ASQ.
 4. Responde el SUS (10 preguntas), las 2 preguntas adicionales y el comentario.
@@ -67,8 +67,8 @@ Resultado: los 19 pasos se completaron, sin errores de JavaScript, y dos corrida
 
 | Tarea | Éxito | Tiempo (s) | Errores | ASQ (1 = mejor) | Eficiencia (obj./min) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T1 | sí | 2,3 | 0 | 2,00 | 26,1 |
-| T2 | sí | 8,8 | 0 | 2,33 | 6,82 |
+| T1 | sí | 2,2 | 0 | 2,00 | 26,87 |
+| T2 | sí | 8,3 | 0 | 2,33 | 7,22 |
 
 SUS 80 («buena», meta ≥ 75), utilidad 5/5 y seguir usándola 4/5 (meta ≥ 4). Con un solo participante no hay desviación estándar ni alfa de Cronbach.
 

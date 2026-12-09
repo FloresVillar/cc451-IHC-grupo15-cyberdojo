@@ -26,10 +26,10 @@
         100
       ],
       "sin_errores": 100,
-      "segundos_prom": 2.3,
-      "segundos_mediana": 2.3,
+      "segundos_prom": 2.2,
+      "segundos_mediana": 2.2,
       "segundos_de": null,
-      "eficiencia_obj_min": 26.1,
+      "eficiencia_obj_min": 26.87,
       "errores_prom": 0,
       "asq_prom": 2
     },
@@ -43,10 +43,10 @@
         100
       ],
       "sin_errores": 100,
-      "segundos_prom": 8.8,
-      "segundos_mediana": 8.8,
+      "segundos_prom": 8.3,
+      "segundos_mediana": 8.3,
       "segundos_de": null,
-      "eficiencia_obj_min": 6.82,
+      "eficiencia_obj_min": 7.22,
       "errores_prom": 0,
       "asq_prom": 2.33
     }
@@ -67,17 +67,17 @@
   },
   "comentarios": [
     {
-      "participante": "KAIKU",
+      "participante": "USUARIO-1",
       "donde": "T1",
       "texto": "Corrida guiada con Playwright (no es un participante humano)."
     },
     {
-      "participante": "KAIKU",
+      "participante": "USUARIO-1",
       "donde": "T2",
       "texto": "Corrida guiada con Playwright (no es un participante humano)."
     },
     {
-      "participante": "KAIKU",
+      "participante": "USUARIO-1",
       "donde": "final",
       "texto": "Corrida guiada con Playwright (no es un participante humano)."
     }

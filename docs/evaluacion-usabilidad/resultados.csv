@@ -1,6 +1,6 @@
 participante,tarea,completada,segundos,errores,asq1,asq2,asq3,asq_prom
-KAIKU,T1,1,2.3,0,2,2,2,2
-KAIKU,T2,1,8.8,0,2,3,2,2.33
+USUARIO-1,T1,1,2.2,0,2,2,2,2
+USUARIO-1,T2,1,8.3,0,2,3,2,2.33
 
 participante,sus,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,utilidad,seguir_usando
-KAIKU,80,4,2,4,2,5,1,4,2,4,2,5,4
+USUARIO-1,80,4,2,4,2,5,1,4,2,4,2,5,4
