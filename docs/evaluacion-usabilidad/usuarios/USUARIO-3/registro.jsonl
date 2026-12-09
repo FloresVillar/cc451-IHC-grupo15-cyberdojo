@@ -1,0 +1,34 @@
+{"t":"2026-12-09T20:31:23.546Z","accion":"clic","n":2,"etiqueta":"Ya tengo cuenta","pantalla":"P01"}
+{"t":"2026-12-09T20:31:26.242Z","accion":"escribir","n":2,"texto":"milagros.torres@kallpa.test"}
+{"t":"2026-12-09T20:31:27.196Z","accion":"clic","n":4,"etiqueta":"Continuar","pantalla":"P02"}
+{"t":"2026-12-09T20:31:29.895Z","accion":"clic","n":2,"etiqueta":"normal","pantalla":"P05"}
+{"t":"2026-12-09T20:31:33.412Z","accion":"clic","n":1,"etiqueta":"Entendido, empezar","pantalla":"P05"}
+{"t":"2026-12-09T20:31:36.955Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P05"}
+{"t":"2026-12-09T20:31:40.588Z","accion":"clic","n":8,"etiqueta":"Empezar combate","pantalla":"P05"}
+{"t":"2026-12-09T20:31:44.769Z","accion":"clic","n":4,"etiqueta":"AE SITUACIÓN Afiche en el ascensor Inspeccionar (toca para i","pantalla":"P07"}
+{"t":"2026-12-09T20:31:48.667Z","accion":"clic","n":8,"etiqueta":"Reportar","pantalla":"P07"}
+{"t":"2026-12-09T20:31:54.548Z","accion":"clic","n":6,"etiqueta":"Omitir preguntas","pantalla":"P09"}
+{"t":"2026-12-09T20:31:55.546Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P09"}
+{"t":"2026-12-09T20:32:00.145Z","accion":"clic","n":10,"etiqueta":"Volver al dojo","pantalla":"P09"}
+{"t":"2026-12-09T20:32:03.366Z","accion":"clic","n":5,"etiqueta":"Salas","pantalla":"P05"}
+{"t":"2026-12-09T20:32:06.849Z","accion":"clic","n":13,"etiqueta":"Entrar al torneo","pantalla":"P11"}
+{"t":"2026-12-09T20:32:11.282Z","accion":"clic","n":2,"etiqueta":"","pantalla":"P12"}
+{"t":"2026-12-09T20:32:14.791Z","accion":"clic","n":14,"etiqueta":"Tablero de cinturones","pantalla":"P11"}
+{"t":"2026-12-09T20:32:20.738Z","accion":"escala","n":1,"valor":2,"pregunta":"En general, estoy satisfecho con la facilidad para completar esta tarea."}
+{"t":"2026-12-09T20:32:21.713Z","accion":"escala","n":2,"valor":2,"pregunta":"En general, estoy satisfecho con el tiempo que me tomó completar esta tarea."}
+{"t":"2026-12-09T20:32:22.689Z","accion":"escala","n":3,"valor":3,"pregunta":"En general, estoy satisfecho con la ayuda y los mensajes de la app mientras la h"}
+{"t":"2026-12-09T20:32:23.658Z","accion":"escribir","n":4,"texto":"No me quedo claro que la tarea terminaba al abrir el tablero: la barra no cambio hasta que lo abri."}
+{"t":"2026-12-09T20:32:27.036Z","accion":"clic","n":5,"etiqueta":"Enviar","pantalla":"P13"}
+{"t":"2026-12-09T20:32:34.090Z","accion":"escala","n":2,"valor":3,"pregunta":"Creo que me gustaría usar CyberDojo con frecuencia."}
+{"t":"2026-12-09T20:32:35.062Z","accion":"escala","n":3,"valor":2,"pregunta":"Encontré CyberDojo innecesariamente complejo."}
+{"t":"2026-12-09T20:32:36.019Z","accion":"escala","n":4,"valor":4,"pregunta":"Pensé que CyberDojo era fácil de usar."}
+{"t":"2026-12-09T20:32:37.009Z","accion":"escala","n":5,"valor":1,"pregunta":"Creo que necesitaría el apoyo de un técnico para poder usar CyberDojo."}
+{"t":"2026-12-09T20:32:37.972Z","accion":"escala","n":6,"valor":4,"pregunta":"Encontré que las diversas funciones de CyberDojo estaban bien integradas."}
+{"t":"2026-12-09T20:32:38.965Z","accion":"escala","n":7,"valor":2,"pregunta":"Pensé que había demasiada inconsistencia en CyberDojo."}
+{"t":"2026-12-09T20:32:39.944Z","accion":"escala","n":8,"valor":4,"pregunta":"Imagino que la mayoría de las personas aprenderían a usar CyberDojo muy rápidame"}
+{"t":"2026-12-09T20:32:40.909Z","accion":"escala","n":9,"valor":1,"pregunta":"Encontré CyberDojo muy incómodo de usar."}
+{"t":"2026-12-09T20:32:41.899Z","accion":"escala","n":10,"valor":4,"pregunta":"Me sentí muy seguro usando CyberDojo."}
+{"t":"2026-12-09T20:32:42.890Z","accion":"escala","n":11,"valor":1,"pregunta":"Necesité aprender muchas cosas antes de poder empezar con CyberDojo."}
+{"t":"2026-12-09T20:32:43.863Z","accion":"escala","n":12,"valor":4,"pregunta":"Los ataques que practiqué se parecen a los que me pueden llegar en mi trabajo."}
+{"t":"2026-12-09T20:32:44.876Z","accion":"escala","n":13,"valor":3,"pregunta":"Me gustaría seguir usándola."}
+{"t":"2026-12-09T20:32:48.278Z","accion":"clic","n":15,"etiqueta":"Enviar y terminar","pantalla":"PEV"}

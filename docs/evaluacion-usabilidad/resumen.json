@@ -1,67 +1,67 @@
 {
-  "participantes": 2,
+  "participantes": 5,
   "muestra": {
     "requerida": 5,
-    "cumple": false
+    "cumple": true
   },
   "confiabilidad": {
-    "sus_alfa": null,
-    "sus_n": 2,
-    "asq_alfa": 0.51,
-    "asq_n": 4
+    "sus_alfa": 0,
+    "sus_n": 4,
+    "asq_alfa": 0.32,
+    "asq_n": 8
   },
   "satisfaccion_general": {
-    "sus": 73.8,
+    "sus": 76.3,
     "interpretacion": "buena",
-    "asq_prom": 2.58
+    "asq_prom": 2.54
   },
   "tareas": [
     {
       "tarea": "T1",
-      "participantes": 2,
-      "completadas": 2,
+      "participantes": 5,
+      "completadas": 5,
       "tasa_finalizacion": 100,
       "exito_ic95": [
-        34,
+        57,
         100
       ],
       "sin_errores": 100,
-      "segundos_prom": 9.1,
-      "segundos_mediana": 9.1,
-      "segundos_de": 0.3,
-      "eficiencia_obj_min": 6.58,
+      "segundos_prom": 9.4,
+      "segundos_mediana": 9.2,
+      "segundos_de": 1.5,
+      "eficiencia_obj_min": 6.52,
       "errores_prom": 0,
-      "asq_prom": 2.17
+      "asq_prom": 2.25
     },
     {
       "tarea": "T2",
-      "participantes": 2,
-      "completadas": 2,
+      "participantes": 4,
+      "completadas": 4,
       "tasa_finalizacion": 100,
       "exito_ic95": [
-        34,
+        51,
         100
       ],
       "sin_errores": 100,
-      "segundos_prom": 17.1,
-      "segundos_mediana": 17.1,
-      "segundos_de": 3.3,
-      "eficiencia_obj_min": 3.57,
+      "segundos_prom": 16.8,
+      "segundos_mediana": 17,
+      "segundos_de": 3,
+      "eficiencia_obj_min": 3.66,
       "errores_prom": 0,
-      "asq_prom": 3
+      "asq_prom": 2.83
     }
   ],
   "sus": {
-    "n": 2,
-    "prom": 73.8,
+    "n": 4,
+    "prom": 76.3,
     "min": 72.5,
-    "max": 75,
+    "max": 80,
     "meta": 75,
-    "cumple": false
+    "cumple": true
   },
   "extras": {
-    "utilidad_prom": 4.5,
-    "seguir_usando_prom": 3.5,
+    "utilidad_prom": 4.25,
+    "seguir_usando_prom": 3.25,
     "meta": 4,
     "cumple": false
   },
@@ -90,6 +90,26 @@
       "participante": "USUARIO-1",
       "donde": "final",
       "texto": "Lo del correo fue claro. Me confundio que el boton Responder de la barra no aparecia hasta que pulse Seguir entrenando, y que el tablero de cinturones estuviera dentro de Salas."
+    },
+    {
+      "participante": "USUARIO-5",
+      "donde": "T1",
+      "texto": "No quedaba claro que la barra de arriba era la tarea."
+    },
+    {
+      "participante": "USUARIO-4",
+      "donde": "T1",
+      "texto": "No estaba claro por donde empezar. Pulse Empezar en la barra de arriba y no pas� nada visible; tuve que buscar Empezar combate. Las instrucciones de la barra dicen abrir un combate, pero no dicen c�mo."
+    },
+    {
+      "participante": "USUARIO-5",
+      "donde": "T2",
+      "texto": "No estaba claro d�nde estaba el torneo hasta entrar a Salas."
+    },
+    {
+      "participante": "USUARIO-3",
+      "donde": "T2",
+      "texto": "No me quedo claro que la tarea terminaba al abrir el tablero: la barra no cambio hasta que lo abri."
     }
   ],
   "nota": "Datos anónimos: cada persona se identifica solo con el código que tenía en su enlace. ASQ: 1 = totalmente de acuerdo (mejor), 7 = en desacuerdo. SUS: 0 a 100."

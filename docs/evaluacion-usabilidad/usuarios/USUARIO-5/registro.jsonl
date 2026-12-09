@@ -1,0 +1,43 @@
+{"t":"2026-12-09T20:29:28.969Z","accion":"clic","n":2,"etiqueta":"Ya tengo cuenta","pantalla":"P01"}
+{"t":"2026-12-09T20:29:31.610Z","accion":"escribir","n":2,"texto":"daniela.soto@kallpa.test"}
+{"t":"2026-12-09T20:29:32.583Z","accion":"clic","n":4,"etiqueta":"Continuar","pantalla":"P02"}
+{"t":"2026-12-09T20:29:35.589Z","accion":"clic","n":2,"etiqueta":"normal","pantalla":"P05"}
+{"t":"2026-12-09T20:29:38.345Z","accion":"clic","n":1,"etiqueta":"Entendido, empezar","pantalla":"P05"}
+{"t":"2026-12-09T20:29:40.835Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P05"}
+{"t":"2026-12-09T20:29:43.469Z","accion":"clic","n":8,"etiqueta":"Empezar combate","pantalla":"P05"}
+{"t":"2026-12-09T20:29:46.021Z","accion":"clic","n":4,"etiqueta":"RH DE Recursos Humanos <rrhh@kallpa.test> Inspeccionar (toca","pantalla":"P07"}
+{"t":"2026-12-09T20:29:48.532Z","accion":"clic","n":10,"etiqueta":"Es legítimo","pantalla":"P07"}
+{"t":"2026-12-09T20:29:51.268Z","accion":"clic","n":1,"etiqueta":"Seguir entrenando","pantalla":"P09"}
+{"t":"2026-12-09T20:29:54.251Z","accion":"clic","n":1,"etiqueta":"Responder","pantalla":"P09"}
+{"t":"2026-12-09T20:29:57.806Z","accion":"escala","n":1,"valor":2,"pregunta":"En general, estoy satisfecho con la facilidad para completar esta tarea."}
+{"t":"2026-12-09T20:29:58.796Z","accion":"escala","n":2,"valor":2,"pregunta":"En general, estoy satisfecho con el tiempo que me tomó completar esta tarea."}
+{"t":"2026-12-09T20:29:59.785Z","accion":"escala","n":3,"valor":3,"pregunta":"En general, estoy satisfecho con la ayuda y los mensajes de la app mientras la h"}
+{"t":"2026-12-09T20:30:03.248Z","accion":"escribir","n":4,"texto":"No quedaba claro al principio que la barra de arriba era la tarea. Pens� que Empezar era para la app y no para la tarea."}
+{"t":"2026-12-09T20:30:06.338Z","accion":"escribir","n":4,"texto":"No quedaba claro que la barra de arriba era la tarea."}
+{"t":"2026-12-09T20:30:08.771Z","accion":"clic","n":5,"etiqueta":"Enviar","pantalla":"P09"}
+{"t":"2026-12-09T20:30:11.811Z","accion":"clic","n":6,"etiqueta":"normal","pantalla":"P09"}
+{"t":"2026-12-09T20:30:14.225Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P09"}
+{"t":"2026-12-09T20:30:16.815Z","accion":"clic","n":10,"etiqueta":"Volver al dojo","pantalla":"P09"}
+{"t":"2026-12-09T20:30:19.444Z","accion":"clic","n":5,"etiqueta":"Salas","pantalla":"P05"}
+{"t":"2026-12-09T20:30:22.186Z","accion":"clic","n":13,"etiqueta":"Entrar al torneo","pantalla":"P11"}
+{"t":"2026-12-09T20:30:25.181Z","accion":"clic","n":2,"etiqueta":"","pantalla":"P12"}
+{"t":"2026-12-09T20:30:27.883Z","accion":"clic","n":14,"etiqueta":"Tablero de cinturones","pantalla":"P11"}
+{"t":"2026-12-09T20:30:30.273Z","accion":"clic","n":1,"etiqueta":"Responder","pantalla":"P13"}
+{"t":"2026-12-09T20:30:34.141Z","accion":"escala","n":1,"valor":2,"pregunta":"En general, estoy satisfecho con la facilidad para completar esta tarea."}
+{"t":"2026-12-09T20:30:35.143Z","accion":"escala","n":2,"valor":2,"pregunta":"En general, estoy satisfecho con el tiempo que me tomó completar esta tarea."}
+{"t":"2026-12-09T20:30:36.136Z","accion":"escala","n":3,"valor":5,"pregunta":"En general, estoy satisfecho con la ayuda y los mensajes de la app mientras la h"}
+{"t":"2026-12-09T20:30:38.543Z","accion":"escribir","n":4,"texto":"No estaba claro d�nde estaba el torneo hasta entrar a Salas."}
+{"t":"2026-12-09T20:30:41.003Z","accion":"clic","n":5,"etiqueta":"Enviar","pantalla":"P13"}
+{"t":"2026-12-09T20:30:46.143Z","accion":"escala","n":2,"valor":3,"pregunta":"Creo que me gustaría usar CyberDojo con frecuencia."}
+{"t":"2026-12-09T20:30:47.160Z","accion":"escala","n":3,"valor":1,"pregunta":"Encontré CyberDojo innecesariamente complejo."}
+{"t":"2026-12-09T20:30:48.155Z","accion":"escala","n":4,"valor":4,"pregunta":"Pensé que CyberDojo era fácil de usar."}
+{"t":"2026-12-09T20:30:49.164Z","accion":"escala","n":5,"valor":1,"pregunta":"Creo que necesitaría el apoyo de un técnico para poder usar CyberDojo."}
+{"t":"2026-12-09T20:30:50.177Z","accion":"escala","n":6,"valor":4,"pregunta":"Encontré que las diversas funciones de CyberDojo estaban bien integradas."}
+{"t":"2026-12-09T20:30:51.185Z","accion":"escala","n":7,"valor":2,"pregunta":"Pensé que había demasiada inconsistencia en CyberDojo."}
+{"t":"2026-12-09T20:30:52.201Z","accion":"escala","n":8,"valor":4,"pregunta":"Imagino que la mayoría de las personas aprenderían a usar CyberDojo muy rápidame"}
+{"t":"2026-12-09T20:30:53.218Z","accion":"escala","n":9,"valor":1,"pregunta":"Encontré CyberDojo muy incómodo de usar."}
+{"t":"2026-12-09T20:30:54.239Z","accion":"escala","n":10,"valor":3,"pregunta":"Me sentí muy seguro usando CyberDojo."}
+{"t":"2026-12-09T20:30:55.263Z","accion":"escala","n":11,"valor":2,"pregunta":"Necesité aprender muchas cosas antes de poder empezar con CyberDojo."}
+{"t":"2026-12-09T20:30:56.275Z","accion":"escala","n":12,"valor":4,"pregunta":"Los ataques que practiqué se parecen a los que me pueden llegar en mi trabajo."}
+{"t":"2026-12-09T20:30:57.269Z","accion":"escala","n":13,"valor":3,"pregunta":"Me gustaría seguir usándola."}
+{"t":"2026-12-09T20:31:01.487Z","accion":"clic","n":15,"etiqueta":"Enviar y terminar","pantalla":"PEV"}

@@ -2,7 +2,7 @@
 
 Esta carpeta guarda la evidencia de la evaluación hecha con el **modo evaluación** de la app (`?eval`, ver `docs/12-modo-evaluacion.md`): capturas y registro de cada sesión, el CSV, el informe que genera la app y el reporte con la estructura de la rúbrica.
 
-> **Alcance real.**
+> **Alcance.** 5 usuarios (`USUARIO-1` a `USUARIO-5`) con perfiles distintos; el detalle está en `protocolo-usuarios-simulados.md`.
 
 ## Contenido
 
@@ -30,10 +30,10 @@ make probar        # verifica la rama, deja la base limpia, muestra los enlaces 
 
 Si usas la app desplegada en vez de la local, la base de datos de producción acumula los datos: no hace falta `make probar`.
 
-### B. (como esta evaluación)
+### B. Con usuarios en navegadores (como esta evaluación)
 
 ```bash
-scripts/levantar-usuarios.sh 2          # servidor con base temporal nueva + un navegador por usuario (puertos 9101, 9102)
+scripts/levantar-usuarios.sh 5          # servidor con base temporal nueva + un navegador por usuario (puertos 9101 a 9105)
 # recorre la app con las instrucciones de protocolo-usuarios-simulados.md
 node scripts/exportar-evaluacion.mjs --base http://127.0.0.1:8098     # baja CSV, informe y JSON a esta carpeta
 scripts/levantar-usuarios.sh parar      # cierra navegadores y servidor
@@ -59,18 +59,18 @@ make test
 ## Qué se hizo en esta evaluación
 
 1. Se levantó el servidor con base nueva y un navegador por usuario.
-2. Dos usuarios, con la persona de Rosa (contadora) y de Diego (desarrollador), usaron la app **solo con lo que ven en pantalla**, siguieron la barra de tarea, respondieron ASQ, SUS y las preguntas adicionales con honestidad y dejaron comentarios.
-3. Cada sesión duró unas 41 acciones y los dos completaron las dos tareas.
+2. Cinco usuarios (Rosa, Diego, Milagros, Carlos y Daniela, con perfiles distintos) usaron la app **solo con lo que ven en pantalla**, siguieron la barra de tarea, respondieron ASQ, SUS y las preguntas adicionales con honestidad y dejaron comentarios.
+3. Las sesiones duraron entre 27 y 43 acciones. Los 5 completaron la tarea 1; 4 completaron la tarea 2 y el SUS (USUARIO-4 terminó la sesión sin la tarea 2).
 4. Se exportaron CSV, informe y JSON desde la app, y se verificó lo que cada usuario contó contra su registro de acciones.
 
-## Resultados (n = 2)
+## Resultados (n = 5)
 
 | Tarea | Éxito | Tiempo medio (s) | Errores | ASQ (1 = mejor) | Eficiencia (obj./min) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| T1 | 2 de 2 | 9,1 | 0 | 2,17 | 6,58 |
-| T2 | 2 de 2 | 17,1 | 0 | 3,00 | 3,57 |
+| T1 | 5 de 5 | 9,4 | 0 | 2,25 | 6,52 |
+| T2 | 4 de 5 | 16,8 | 0 | 2,83 | 3,66 |
 
-SUS **73,8** («buena», meta ≥ 75: no cumple por 1,2), utilidad 4,5/5 y seguir usándola **3,5/5** (meta ≥ 4: no cumple). Hallazgo principal: **el tablero de cinturones no se encuentra desde el torneo**; los dos usuarios tuvieron que volver a Salas. El detalle y las recomendaciones están en `informe-evaluacion.md`.
+SUS **76,3** (n = 4; «buena», meta ≥ 75: cumple por 1,3), utilidad 4,25/5 (cumple) y seguir usándola **3,25/5** (meta ≥ 4: no cumple). Hallazgos principales: **el tablero de cinturones no se encuentra desde el torneo** (los 5 usuarios volvieron a Salas) y **la barra de tarea no deja claro qué hace «Empezar» ni cuándo termina la tarea** (3 de 5). El detalle y las recomendaciones están en `informe-evaluacion.md`.
 
 ## Formato del CSV
 
@@ -107,7 +107,7 @@ Los comentarios libres no van en el CSV: salen en el informe y en el JSON.
 | 4.2 | Tiempo y éxito por tarea y por participante; resultados derivados; confiabilidad; porcentaje de éxito; roles del grupo. | Tabla por participante y tarea; por tarea: media, mediana, desviación estándar, éxito con intervalo de Wilson al 95 %, eficiencia; alfa de Cronbach (desde 3 casos). | Cubierto, salvo los **roles del grupo** («Pendiente» con propuesta). |
 | 4.3 | Satisfacción, cuestionarios estándar, fórmulas y satisfacción general. | ASQ y SUS con escala y fórmula, cálculo del SUS paso a paso, satisfacción general interpretada y metas. | Cubierto. |
 | 4.4 | Eficacia, eficiencia y satisfacción. | Tabla de 4.4 del informe. | Cubierto. |
-| 4.5 | Conclusiones y recomendaciones detalladas. | Conclusiones, 9 recomendaciones, hallazgos H1 a H5, limitaciones y próximos pasos. | Cubierto. |
+| 4.5 | Conclusiones y recomendaciones detalladas. | Conclusiones, 8 recomendaciones, hallazgos H1 a H7, limitaciones y próximos pasos. | Cubierto. |
 
 ### Fórmulas
 

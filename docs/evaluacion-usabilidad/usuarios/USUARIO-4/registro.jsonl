@@ -1,0 +1,27 @@
+{"t":"2026-12-09T20:29:29.009Z","accion":"clic","n":2,"etiqueta":"Ya tengo cuenta","pantalla":"P01"}
+{"t":"2026-12-09T20:29:31.934Z","accion":"escribir","n":2,"texto":"carlos.mamani@kallpa.test"}
+{"t":"2026-12-09T20:29:32.912Z","accion":"escribir","n":3,"texto":"KALLPA"}
+{"t":"2026-12-09T20:29:35.646Z","accion":"clic","n":4,"etiqueta":"Continuar","pantalla":"P02"}
+{"t":"2026-12-09T20:29:39.225Z","accion":"clic","n":5,"etiqueta":"Saltar","pantalla":"P05"}
+{"t":"2026-12-09T20:29:41.788Z","accion":"clic","n":1,"etiqueta":"Entendido, empezar","pantalla":"P05"}
+{"t":"2026-12-09T20:29:44.562Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P05"}
+{"t":"2026-12-09T20:29:47.393Z","accion":"clic","n":8,"etiqueta":"Empezar combate","pantalla":"P05"}
+{"t":"2026-12-09T20:29:50.539Z","accion":"clic","n":4,"etiqueta":"RH DE Recursos Humanos <rrhh@kallpa.test> Inspeccionar (toca","pantalla":"P07"}
+{"t":"2026-12-09T20:29:53.719Z","accion":"clic","n":10,"etiqueta":"Es legítimo","pantalla":"P07"}
+{"t":"2026-12-09T20:29:56.591Z","accion":"clic","n":1,"etiqueta":"Responder","pantalla":"P09"}
+{"t":"2026-12-09T20:30:00.230Z","accion":"escala","n":1,"valor":2,"pregunta":"En general, estoy satisfecho con la facilidad para completar esta tarea."}
+{"t":"2026-12-09T20:30:02.915Z","accion":"escala","n":2,"valor":2,"pregunta":"En general, estoy satisfecho con el tiempo que me tomó completar esta tarea."}
+{"t":"2026-12-09T20:30:03.929Z","accion":"escala","n":3,"valor":3,"pregunta":"En general, estoy satisfecho con la ayuda y los mensajes de la app mientras la h"}
+{"t":"2026-12-09T20:30:07.331Z","accion":"escribir","n":4,"texto":"No estaba claro por donde empezar. Pulse Empezar en la barra de arriba y no pas� nada visible; tuve que buscar Empezar combate. Las instrucciones de la barra dicen abrir un combate, pero no dicen c�mo"}
+{"t":"2026-12-09T20:30:10.000Z","accion":"clic","n":5,"etiqueta":"Enviar","pantalla":"P09"}
+{"t":"2026-12-09T20:30:12.841Z","accion":"clic","n":10,"etiqueta":"Volver al dojo","pantalla":"P09"}
+{"t":"2026-12-09T20:30:15.492Z","accion":"clic","n":5,"etiqueta":"Salas","pantalla":"P05"}
+{"t":"2026-12-09T20:30:17.908Z","accion":"clic","n":13,"etiqueta":"Entrar al torneo","pantalla":"P11"}
+{"t":"2026-12-09T20:30:25.184Z","accion":"clic","n":2,"etiqueta":"","pantalla":"P12"}
+{"t":"2026-12-09T20:30:27.964Z","accion":"clic","n":14,"etiqueta":"Tablero de cinturones","pantalla":"P11"}
+{"t":"2026-12-09T20:30:31.195Z","accion":"clic","n":7,"etiqueta":"","pantalla":"P13"}
+{"t":"2026-12-09T20:30:34.057Z","accion":"clic","n":1,"etiqueta":"Empezar","pantalla":"P11"}
+{"t":"2026-12-09T20:30:38.051Z","accion":"clic","n":1,"etiqueta":"No puedo","pantalla":"P11"}
+{"t":"2026-12-09T20:30:41.077Z","accion":"clic","n":2,"etiqueta":"Seguir intentando","pantalla":"P11"}
+{"t":"2026-12-09T20:30:44.642Z","accion":"clic","n":13,"etiqueta":"Entrar al torneo","pantalla":"P11"}
+{"t":"2026-12-09T20:30:48.970Z","accion":"clic","n":2,"etiqueta":"","pantalla":"P12"}

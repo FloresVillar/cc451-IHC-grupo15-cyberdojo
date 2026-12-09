@@ -1,6 +1,6 @@
 # USUARIO-2: informe de la sesión
 
- con la persona **Diego Ramírez**, desarrollador de Kallpa, cómodo con la tecnología, impaciente y exigente con las interfaces (ver `docs/evaluacion-usabilidad/protocolo-usuarios-simulados.md`). Lo que sigue es el informe que entregó al terminar, reformateado; solo se omitió su mención de los puntos ganados, que no se verificó. Las capturas de su sesión están en esta carpeta, y cada acción suya en `registro.jsonl`.
+Sesión con la persona **Diego Ramírez**, desarrollador de Kallpa, cómodo con la tecnología, impaciente y exigente con las interfaces (ver `docs/evaluacion-usabilidad/protocolo-usuarios-simulados.md`). Lo que sigue es el informe que entregó al terminar, reformateado; solo se omitió su mención de los puntos ganados, que no se verificó. Las capturas de su sesión están en esta carpeta, y cada acción suya en `registro.jsonl`.
 
 ## Informe del usuario
 
