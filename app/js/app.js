@@ -17,7 +17,7 @@ let ESC = window.ESCENARIOS.escenarios.slice();
 const EXTRA = {}; // escenarios generados por IA para práctica personal
 const buscarEsc = id => ESC.find(x => x.id === id) || EXTRA[id];
 
-let U = API.LS.get('cyberdojo_perfil') || RG.perfilVacio();
+let U = Object.assign(RG.perfilVacio(), API.LS.get('cyberdojo_perfil')); // completa perfiles guardados por versiones anteriores
 let S = { screen: 'P01', esc: null, ins: new Set(), hints: 0, turn: -1, result: null, torneo: null, adminTab: 'metricas', boardTab: 'equipos',
   calib: 0, calibOk: 0, t0: 0, lastReply: '', chat: [], senseiEsc: null, sala: null, salas: null, tablero: null, metricas: null,
   adminEsc: null, adminSalas: null, cargando: {}, usoVoz: false, sugerido: null, llm: null, modal: null, parcial: '' };
