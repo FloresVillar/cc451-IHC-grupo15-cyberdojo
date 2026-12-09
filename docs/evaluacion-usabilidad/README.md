@@ -40,7 +40,7 @@ node scripts/exportar-evaluacion.mjs --base http://127.0.0.1:8098     # baja CSV
 scripts/levantar-usuarios.sh parar      # cierra navegadores y servidor
 ```
 
-Requiere Node 20 o superior y Playwright. Variables opcionales: `PLAYWRIGHT_DIR` (carpeta `node_modules` donde está `playwright-core`), `CHROME_PATH` (Chrome o Chromium propio) y `PUERTO_APP` (por defecto `8098`). El servidor usa una base temporal: **no toca `data/runtime/db.json`**. Cada código de participante solo puede registrarse una vez por tarea, así que para repetir la evaluación hay que levantar de nuevo (el script ya borra la base).
+Para **grabar un video de cada sesión** (`usuarios/USUARIO-N/sesion.webm`, se escribe al terminar la sesión) levanta con `VIDEO=1 scripts/levantar-usuarios.sh 5`. Requiere Node 20 o superior y Playwright. Variables opcionales: `PLAYWRIGHT_DIR` (carpeta `node_modules` donde está `playwright-core`), `CHROME_PATH` (Chrome o Chromium propio) y `PUERTO_APP` (por defecto `8098`). El servidor usa una base temporal: **no toca `data/runtime/db.json`**. Cada código de participante solo puede registrarse una vez por tarea, así que para repetir la evaluación hay que levantar de nuevo (el script ya borra la base).
 
 ### C. Prueba automática del instrumento
 
@@ -100,11 +100,11 @@ Dos bloques separados por una línea en blanco, con codificación UTF-8 con BOM 
 
 Los comentarios libres no van en el CSV: salen en el informe y en el JSON.
 
-## Cobertura de la rúbrica (reporte de evaluación del producto, 5 pts.)
+## Cobertura de la rúbrica (reporte de evaluación del producto, 10 pts.)
 
 | Punto | Qué pide | Cómo se cubre | Estado |
 | :--- | :--- | :--- | :--- |
-| 4.1 | Resumen ejecutivo y enlaces a repositorios y videos. | Resumen en `informe-evaluacion.md`. | Parcial: faltan los enlaces al repositorio y a los videos. |
+| 4.1 | Resumen ejecutivo y enlaces a repositorios y videos. | Resumen en `informe-evaluacion.md`. | Parcial: el enlace al repositorio está; faltan los videos de las sesiones. |
 | 4.2 | Tiempo y éxito por tarea y por participante; resultados derivados; confiabilidad; porcentaje de éxito; roles del grupo. | Tabla por participante y tarea; por tarea: media, mediana, desviación estándar, éxito con intervalo de Wilson al 95 %, eficiencia; alfa de Cronbach (desde 3 casos). | Cubierto, salvo los **roles del grupo** («Pendiente» con propuesta). |
 | 4.3 | Satisfacción, cuestionarios estándar, fórmulas y satisfacción general. | ASQ y SUS con escala y fórmula, cálculo del SUS paso a paso, satisfacción general interpretada y metas. | Cubierto. |
 | 4.4 | Eficacia, eficiencia y satisfacción. | Tabla de 4.4 del informe. | Cubierto. |

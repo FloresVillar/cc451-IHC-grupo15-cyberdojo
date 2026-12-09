@@ -2,7 +2,8 @@
 // describe la pantalla como texto con los elementos numerados y acepta acciones por HTTP local. El usuario solo ve lo que vería una
 // persona (títulos, textos, botones, campos); no ve el código ni los identificadores internos de pantalla.
 //
-// Uso:  node scripts/usuario-simulado.mjs --codigo USUARIO-1 --puerto 9101 [--base http://127.0.0.1:8098]
+// Uso:  node scripts/usuario-simulado.mjs --codigo USUARIO-1 --puerto 9101 [--base http://127.0.0.1:8098] [--video]
+// Con --video (o VIDEO=1) graba la sesión completa en docs/evaluacion-usabilidad/usuarios/<codigo>/sesion.webm (se escribe al llamar a /fin).
 // Variables: PLAYWRIGHT_DIR (node_modules con playwright-core, si no está en el repo), CHROME_PATH (ejecutable de Chrome/Chromium).
 //
 // Acciones (todas devuelven la pantalla resultante):
@@ -26,8 +27,11 @@ const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = join(RAIZ, 'docs', 'evaluacion-usabilidad', 'usuarios', CODIGO);
 rmSync(SALIDA, { recursive: true, force: true }); mkdirSync(SALIDA, { recursive: true });
 
+const GRABAR = process.argv.includes('--video') || !!process.env.VIDEO; // graba la sesión completa en sesion.webm
 const nav = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--no-sandbox'] });
-const page = await (await nav.newContext({ viewport: { width: 420, height: 880 } })).newPage();
+const contexto = await nav.newContext({ viewport: { width: 420, height: 880 },
+  ...(GRABAR ? { recordVideo: { dir: join(SALIDA, '_video'), size: { width: 420, height: 880 } } } : {}) });
+const page = await contexto.newPage();
 page.setDefaultTimeout(6000);
 await page.goto(`${BASE}/app/?eval=${CODIGO}`); await page.waitForTimeout(1500);
 
@@ -82,6 +86,9 @@ const servidor = http.createServer(async (req, res) => {
     if (u.pathname === '/ver') { const m = await mostrar(); return responder(m.sal); }
     if (u.pathname === '/fin') {
       await page.screenshot({ path: join(SALIDA, `${String(++nCaptura).padStart(2, '0')}-final.png`) });
+      if (GRABAR) { // el video se termina de escribir al cerrar el contexto; se guarda con un nombre fijo
+        const video = page.video(); await contexto.close(); await video.saveAs(join(SALIDA, 'sesion.webm')); rmSync(join(SALIDA, '_video'), { recursive: true, force: true });
+      }
       responder('Sesión cerrada.'); setTimeout(async () => { await nav.close(); servidor.close(); process.exit(0); }, 300); return undefined;
     }
     const el = page.locator(`[data-ag="${n}"]`);

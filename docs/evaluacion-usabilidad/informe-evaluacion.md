@@ -1,6 +1,6 @@
 # Reporte de evaluación del producto: CyberDojo v0.5
 
-Estructura de la rúbrica «Reporte de Evaluación del Producto» (5 pts.), secciones 4.1 a 4.5. Las cifras salen de `resultados.csv` y `resumen.json`, que descarga la propia app; el método está en `protocolo-usuarios-simulados.md`; la evidencia de cada sesión, en `usuarios/USUARIO-1/` a `usuarios/USUARIO-5/`.
+Estructura de la rúbrica «Reporte de Evaluación del Producto» , secciones 4.1 a 4.5. Las cifras salen de `resultados.csv` y `resumen.json`, que descarga la propia app; el método está en `protocolo-usuarios-simulados.md`; la evidencia de cada sesión, en `usuarios/USUARIO-1/` a `usuarios/USUARIO-5/`.
 
 > **Quiénes son los usuarios.** `USUARIO-1` a `USUARIO-5`, con los perfiles de la tabla de 4.1. Usaron la app real en un navegador, sin conocer el código, y respondieron los cuestionarios según su experiencia.
 
@@ -42,7 +42,7 @@ La app evalúa su propia usabilidad (`docs/12-modo-evaluacion.md`). El usuario a
 
 ### Enlaces
 
-- Repositorio del proyecto: **Pendiente** (lo aporta el grupo).
+- Repositorio del proyecto: <https://github.com/FloresVillar/cc451-IHC-grupo15-cyberdojo>. La evidencia de cada participante está en `docs/evaluacion-usabilidad/usuarios/USUARIO-N/`.
 - Videos de las sesiones: **Pendiente** (las sesiones no se grabaron en video; la evidencia son capturas y registros).
 
 ---
@@ -302,7 +302,7 @@ Alcance decidido por el grupo: la evaluación se hizo con **5 usuarios** (USUARI
 - [x] Ejecutar las sesiones y descargar CSV, informe y JSON (`resultados.csv`, `informe-generado.md`, `resumen.json`).
 - [x] Guardar capturas y registro de acciones de cada usuario (`usuarios/`).
 - [ ] Asignar los roles del grupo y completar la tabla de 4.2.
-- [ ] Agregar el enlace del repositorio y de los videos en 4.1.
+- [ ] Agregar el enlace a los videos de las sesiones en 4.1 (el enunciado los pide; hoy la evidencia son capturas y registros).
 - [ ] Corregir H1, H6 y H2 y repetir la prueba con los mismos usuarios para medir la mejora.
 
 ---

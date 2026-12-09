@@ -4,7 +4,7 @@
 #   2) un navegador por usuario (scripts/usuario-simulado.mjs), cada uno en su puerto: 9101, 9102, ...
 # Uso:  scripts/levantar-usuarios.sh [N]      (N = cantidad de usuarios, por defecto 2)
 #       scripts/levantar-usuarios.sh parar     (cierra los navegadores y el servidor)
-# Variables: PUERTO_APP (8098), PLAYWRIGHT_DIR, CHROME_PATH. Los registros de arranque quedan en la carpeta temporal del sistema.
+# Variables: PUERTO_APP (8098), PLAYWRIGHT_DIR, CHROME_PATH, VIDEO=1 (graba cada sesión en usuarios/USUARIO-N/sesion.webm). Los registros de arranque quedan en la carpeta temporal del sistema.
 cd "$(dirname "$0")/.." || exit 1
 TMP="${TMPDIR:-/tmp}"; PUERTO_APP="${PUERTO_APP:-8098}"; DB="$TMP/cyberdojo_usuarios.json"
 
@@ -21,7 +21,7 @@ PORT="$PUERTO_APP" DB_FILE="$DB" LLM_PROVIDER=mock setsid nohup node src/server/
 for _ in $(seq 1 50); do curl -s -o /dev/null "http://127.0.0.1:$PUERTO_APP/api/salud" && break; sleep 0.3; done
 curl -s "http://127.0.0.1:$PUERTO_APP/api/salud" > /dev/null || { echo "el servidor no arrancó (ver $TMP/cyberdojo_usuarios_servidor.log)"; exit 1; }
 for i in $(seq 1 "$N"); do
-  setsid nohup node scripts/usuario-simulado.mjs --codigo "USUARIO-$i" --puerto "910$i" --base "http://127.0.0.1:$PUERTO_APP" > "$TMP/cyberdojo_usuario_$i.log" 2>&1 < /dev/null &
+  setsid nohup node scripts/usuario-simulado.mjs --codigo "USUARIO-$i" --puerto "910$i" --base "http://127.0.0.1:$PUERTO_APP" ${VIDEO:+--video} > "$TMP/cyberdojo_usuario_$i.log" 2>&1 < /dev/null &
 done
 sleep 6
 for i in $(seq 1 "$N"); do head -1 "$TMP/cyberdojo_usuario_$i.log"; done
