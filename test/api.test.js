@@ -13,7 +13,7 @@ before(async () => {
   hub = crearHub();
   const app = crearApp({ env: { RATE_LIMIT: '10000' }, store: crearStore(null), gateway: crearGateway({ LLM_PROVIDER: 'mock' }), hub });
   srv = http.createServer(app);
-  await new Promise(r => srv.listen(0, r));
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); // IPv4 explícito: en algunos entornos listen(0) abre solo IPv6 y fetch a 127.0.0.1 es rechazado
   base = `http://127.0.0.1:${srv.address().port}`;
 });
 after(() => { hub.cerrar(); srv.close(); });
