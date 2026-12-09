@@ -10,6 +10,7 @@ Esta carpeta guarda la evidencia de la evaluación hecha con el **modo evaluaci�
 | :--- | :--- |
 | `informe-evaluacion.md` | **El reporte**: secciones 4.1 a 4.5 de la rúbrica con las cifras, las capturas, los hallazgos y las recomendaciones. |
 | `protocolo-usuarios-simulados.md` | Cómo se hicieron las sesiones, qué se le dijo a cada usuario, qué cuenta como dato y las limitaciones. |
+| `cambios-en-el-codigo.md` | Qué archivos se agregaron o modificaron, qué hace cada parte con su código, qué ya existía y se reutiliza, y preguntas probables sobre la implementación. |
 | `usuarios/USUARIO-N/` | Por usuario: una captura por cada cambio de pantalla (`NN-pantalla.png`), `registro.jsonl` (cada acción con hora, tipo, elemento y pantalla) e `informe-del-usuario.md` (lo que contó al terminar, verificado contra el registro). |
 | `resultados.csv` | Lo que descarga el botón **CSV** del panel (`GET /api/admin/evaluacion.csv`). |
 | `informe-generado.md` | Lo que descarga el botón **Informe .md** (`GET /api/admin/evaluacion.md`). |
