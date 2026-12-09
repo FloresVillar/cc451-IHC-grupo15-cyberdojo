@@ -68,11 +68,15 @@ Si la persona no completó la tarea o tuvo errores, el comentario libre pregunta
 | :--- | :--- | :--- |
 | `POST /api/evaluacion/tarea` | Participante con sesión | Guarda tiempo, errores, pasos, ASQ y comentario de una tarea. |
 | `POST /api/evaluacion/final` | Participante con sesión | Guarda el SUS, las 2 preguntas adicionales y el comentario. |
-| `GET /api/admin/evaluacion` | Administrador | Resumen: finalización, tiempo y errores medios, ASQ, SUS y comentarios. |
+| `GET /api/admin/evaluacion` | Administrador | Resumen: finalización con intervalo de Wilson, tiempo (media, mediana, desviación), eficiencia, errores, ASQ, SUS, alfa de Cronbach, control de la muestra (5 usuarios) y comentarios. |
 | `GET /api/admin/evaluacion.csv` | Administrador | Una fila por participante y tarea, y otra por participante para el SUS. |
+| `GET /api/admin/evaluacion.md` | Administrador | Informe con la estructura de la rúbrica (4.1 a 4.5), listo para adjuntar. Marca como «Pendiente» lo que solo aporta el grupo. |
 
 ## Código
 
 - `app/js/evaluacion.js`: estado de la evaluación y pantallas (barra, avisos y cuestionarios).
-- `src/server/evaluacion.js`: validación, puntajes y resumen.
-- `test/evaluacion.test.js`: pruebas de puntajes, API y estado del cliente.
+- `src/server/evaluacion.js`: validación, puntajes, indicadores del informe y generación del informe.
+- `test/evaluacion.test.js`: pruebas de puntajes, indicadores, informe, API y estado del cliente.
+- `scripts/corrida-evaluacion.mjs`: corrida guiada con Playwright (`make corrida`).
+
+Resultados de la corrida guiada, cobertura de la rúbrica y definición de cada columna del CSV: `docs/evaluacion-usabilidad/README.md`.

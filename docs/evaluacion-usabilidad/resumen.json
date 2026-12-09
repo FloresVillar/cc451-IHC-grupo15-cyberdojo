@@ -1,0 +1,86 @@
+{
+  "participantes": 1,
+  "muestra": {
+    "requerida": 5,
+    "cumple": false
+  },
+  "confiabilidad": {
+    "sus_alfa": null,
+    "sus_n": 1,
+    "asq_alfa": null,
+    "asq_n": 2
+  },
+  "satisfaccion_general": {
+    "sus": 80,
+    "interpretacion": "buena",
+    "asq_prom": 2.17
+  },
+  "tareas": [
+    {
+      "tarea": "T1",
+      "participantes": 1,
+      "completadas": 1,
+      "tasa_finalizacion": 100,
+      "exito_ic95": [
+        21,
+        100
+      ],
+      "sin_errores": 100,
+      "segundos_prom": 2.3,
+      "segundos_mediana": 2.3,
+      "segundos_de": null,
+      "eficiencia_obj_min": 26.1,
+      "errores_prom": 0,
+      "asq_prom": 2
+    },
+    {
+      "tarea": "T2",
+      "participantes": 1,
+      "completadas": 1,
+      "tasa_finalizacion": 100,
+      "exito_ic95": [
+        21,
+        100
+      ],
+      "sin_errores": 100,
+      "segundos_prom": 8.8,
+      "segundos_mediana": 8.8,
+      "segundos_de": null,
+      "eficiencia_obj_min": 6.82,
+      "errores_prom": 0,
+      "asq_prom": 2.33
+    }
+  ],
+  "sus": {
+    "n": 1,
+    "prom": 80,
+    "min": 80,
+    "max": 80,
+    "meta": 75,
+    "cumple": true
+  },
+  "extras": {
+    "utilidad_prom": 5,
+    "seguir_usando_prom": 4,
+    "meta": 4,
+    "cumple": true
+  },
+  "comentarios": [
+    {
+      "participante": "KAIKU",
+      "donde": "T1",
+      "texto": "Corrida guiada con Playwright (no es un participante humano)."
+    },
+    {
+      "participante": "KAIKU",
+      "donde": "T2",
+      "texto": "Corrida guiada con Playwright (no es un participante humano)."
+    },
+    {
+      "participante": "KAIKU",
+      "donde": "final",
+      "texto": "Corrida guiada con Playwright (no es un participante humano)."
+    }
+  ],
+  "nota": "Datos anónimos: cada persona se identifica solo con el código que tenía en su enlace. ASQ: 1 = totalmente de acuerdo (mejor), 7 = en desacuerdo. SUS: 0 a 100."
+}
